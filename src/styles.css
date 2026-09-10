@@ -508,3 +508,268 @@ input:focus-visible {
   width: 100%;
   height: 100%;
 }
+
+/* ==========================================================================
+   Carrusel de Consolas Panorámico Extendido
+   ========================================================================== */
+
+.main-content {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex: 1;
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 16px;
+  overflow-x: hidden;
+}
+
+.stage-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.carousel-container {
+  position: relative;
+  width: 100%;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-track {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Slots del carrusel */
+.carousel-slot {
+  position: absolute;
+  user-select: none;
+}
+
+/* Consola central destacada */
+.carousel-slot-center {
+  z-index: 10;
+  width: min(650px, 85vw);
+  height: 380px;
+  transform: translateX(0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-slot-center .visor-3d {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  background: transparent;
+  cursor: grab;
+}
+
+.carousel-slot-center .visor-3d:active {
+  cursor: grabbing;
+}
+
+.carousel-glow-base {
+  position: absolute;
+  bottom: 8px;
+  width: 480px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(67, 136, 255, 0.65) 0%,
+    rgba(67, 136, 255, 0.15) 55%,
+    transparent 75%
+  );
+  filter: blur(12px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Consolas laterales abiertas */
+.carousel-slot-side {
+  width: 200px;
+  height: 240px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  outline: none;
+}
+
+/* Posiciones panorámicas que abarcan toda la pantalla */
+.carousel-slot-pos--2 {
+  transform: translateX(-760px) scale(0.65);
+  opacity: 0.32;
+  z-index: 2;
+}
+
+.carousel-slot-pos--1 {
+  transform: translateX(-410px) scale(0.85);
+  opacity: 0.78;
+  z-index: 4;
+}
+
+.carousel-slot-pos-1 {
+  transform: translateX(410px) scale(0.85);
+  opacity: 0.78;
+  z-index: 4;
+}
+
+.carousel-slot-pos-2 {
+  transform: translateX(760px) scale(0.65);
+  opacity: 0.32;
+  z-index: 2;
+}
+
+.carousel-card-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-thumb-container {
+  width: 160px;
+  height: 130px;
+  display: grid;
+  place-items: center;
+}
+
+.carousel-thumb-img {
+  max-width: 150px;
+  max-height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+  transition: transform 0.2s ease;
+}
+
+.carousel-slot-side:hover .carousel-thumb-img {
+  transform: translateY(-6px) scale(1.08);
+}
+
+.carousel-symbol-fallback {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #8bb3f8;
+  text-shadow: 0 0 20px rgba(110, 168, 255, 0.4);
+}
+
+.carousel-side-glow {
+  position: absolute;
+  bottom: 12px;
+  width: 140px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(67, 136, 255, 0.45) 0%,
+    rgba(67, 136, 255, 0.1) 60%,
+    transparent 80%
+  );
+  filter: blur(8px);
+  z-index: -1;
+}
+
+.carousel-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #dbe7fb;
+  letter-spacing: 0.06em;
+}
+
+/* Flechas de navegación pegadas a los bordes de la pantalla */
+.carousel-nav-controls {
+  position: absolute;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  padding: 0 10px;
+  z-index: 20;
+}
+
+.carousel-nav-btn {
+  pointer-events: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(137, 174, 229, 0.25);
+  background: rgba(10, 16, 28, 0.85);
+  backdrop-filter: blur(12px);
+  color: #dbe7fb;
+  font-size: 2.2rem;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.carousel-nav-btn:hover {
+  background: rgba(43, 85, 160, 0.5);
+  border-color: rgba(143, 190, 255, 0.85);
+  transform: scale(1.12);
+}
+
+.platform-meta-box {
+  text-align: center;
+  max-width: 720px;
+  padding: 0 20px;
+}
+
+@media (max-width: 1550px) {
+  .carousel-slot-pos--2 {
+    transform: translateX(-580px) scale(0.62);
+  }
+  .carousel-slot-pos-2 {
+    transform: translateX(580px) scale(0.62);
+  }
+  .carousel-slot-pos--1 {
+    transform: translateX(-320px) scale(0.8);
+  }
+  .carousel-slot-pos-1 {
+    transform: translateX(320px) scale(0.8);
+  }
+}
+
+@media (max-width: 1100px) {
+  .carousel-slot-pos--2,
+  .carousel-slot-pos-2 {
+    display: none;
+  }
+  .carousel-slot-pos--1 {
+    transform: translateX(-200px) scale(0.78);
+  }
+  .carousel-slot-pos-1 {
+    transform: translateX(200px) scale(0.78);
+  }
+  .carousel-slot-center {
+    width: 320px;
+  }
+}
