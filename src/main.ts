@@ -1,8 +1,10 @@
 import "./styles.css";
+import { loadCatalog, type GameRecord } from "./data/catalogo";
 
 type Platform = {
   name: string;
   shortName: string;
+  csvNames: string[];
   games: number;
   description: string;
   symbol: string;
@@ -12,6 +14,7 @@ const platforms: Platform[] = [
   {
     name: "PlayStation",
     shortName: "PS1",
+    csvNames: ["PlayStation", "PS1", "PSX"],
     games: 0,
     description:
       "Biblioteca de PlayStation organizada desde el almacenamiento externo.",
@@ -20,6 +23,7 @@ const platforms: Platform[] = [
   {
     name: "PlayStation 2",
     shortName: "PS2",
+    csvNames: ["PlayStation 2", "PS2"],
     games: 0,
     description:
       "Juegos de PlayStation 2 preparados para ejecutarse mediante PCSX2.",
@@ -28,13 +32,40 @@ const platforms: Platform[] = [
   {
     name: "PSP",
     shortName: "PSP",
+    csvNames: ["PSP"],
     games: 0,
     description: "Biblioteca portátil gestionada con PPSSPP.",
     symbol: "P",
   },
+    {
+    name: "Game Boy",
+    shortName: "GB",
+    csvNames: ["GameBoy", "Game Boy Color", "Game Boy Advance", "GBC", "GBA"],
+    games: 0,
+    description:
+      "Biblioteca de Game Boy, Game Boy Color y Game Boy Advance gestionada con SkyEmu.",
+    symbol: "GB",
+  },
+  {
+    name: "Nintendo DS",
+    shortName: "DS",
+    csvNames: ["Nintendo DS", "DS"],
+    games: 0,
+    description: "Juegos de Nintendo DS preparados para melonDS.",
+    symbol: "DS",
+  },
+  {
+    name: "Nintendo 3DS",
+    shortName: "3DS",
+    csvNames: ["Nintendo 3DS", "3DS"],
+    games: 0,
+    description: "Biblioteca de Nintendo 3DS preparada para Citra.",
+    symbol: "3",
+  },
   {
     name: "Nintendo 64",
     shortName: "N64",
+    csvNames: ["Nintendo 64", "N64"],
     games: 0,
     description: "Juegos de Nintendo 64 organizados para Gopher64.",
     symbol: "64",
@@ -42,6 +73,7 @@ const platforms: Platform[] = [
   {
     name: "GameCube",
     shortName: "GC",
+    csvNames: ["GameCube", "Nintendo GameCube"],
     games: 0,
     description: "Biblioteca de GameCube ejecutada mediante Dolphin.",
     symbol: "GC",
@@ -49,13 +81,16 @@ const platforms: Platform[] = [
   {
     name: "Wii",
     shortName: "Wii",
+    csvNames: ["Wii"],
     games: 0,
-    description: "Juegos de Wii preparados para la instancia portable de Dolphin.",
+    description:
+      "Juegos de Wii preparados para la instancia portable de Dolphin.",
     symbol: "W",
   },
   {
     name: "PlayStation 3",
     shortName: "PS3",
+    csvNames: ["PlayStation 3", "PS3"],
     games: 0,
     description: "Biblioteca de PlayStation 3 gestionada con RPCS3.",
     symbol: "3",
@@ -63,6 +98,7 @@ const platforms: Platform[] = [
   {
     name: "PlayStation 4",
     shortName: "PS4",
+    csvNames: ["PlayStation 4", "PS4"],
     games: 0,
     description: "Juegos de PlayStation 4 preparados para shadPS4.",
     symbol: "4",
@@ -73,6 +109,56 @@ let selectedPlatformIndex = 0;
 
 function getPlatform(): Platform {
   return platforms[selectedPlatformIndex];
+}
+
+function normalize(value: string): string {
+  return value.trim().toLocaleLowerCase();
+}
+
+function updatePlatformCounts(games: GameRecord[]): void {
+  for (const platform of platforms) {
+    platform.games = games.filter((game) =>
+      platform.csvNames.some(
+        (csvName) => normalize(csvName) === normalize(game.plataforma),
+      ),
+    ).length;
+  }
+}
+
+function renderLoading(): void {
+  document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
+    <div class="app-shell">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Biblioteca personal</p>
+            <h1 class="hero-title">Cargando catálogo…</h1>
+            <p class="hero-description">
+              Estamos leyendo los datos de la biblioteca.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  `;
+}
+
+function renderError(error: unknown): void {
+  const message = error instanceof Error ? error.message : "Error desconocido";
+
+  document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
+    <div class="app-shell">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Error de catálogo</p>
+            <h1 class="hero-title">No se pudo cargar la biblioteca.</h1>
+            <p class="hero-description">${message}</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  `;
 }
 
 function renderApp(): void {
@@ -108,8 +194,10 @@ function renderApp(): void {
           </div>
 
           <div class="library-status">
-            <span class="status-label">Estado del proyecto</span>
-            <span class="status-value">Configuración inicial</span>
+            <span class="status-label">Juegos registrados</span>
+            <span class="status-value">
+              ${platforms.reduce((total, item) => total + item.games, 0)}
+            </span>
           </div>
         </section>
 
@@ -119,7 +207,9 @@ function renderApp(): void {
             <h2 class="platform-name">${platform.name}</h2>
             <p class="platform-description">${platform.description}</p>
             <span class="platform-count">
-              ${platform.games} juegos registrados
+              ${platform.games} ${
+                platform.games === 1 ? "juego registrado" : "juegos registrados"
+              }
             </span>
           </div>
 
@@ -140,7 +230,9 @@ function renderApp(): void {
                 >
                   <span class="platform-button-name">${item.shortName}</span>
                   <span class="platform-button-count">
-                    ${item.games} juegos
+                    ${item.games} ${
+                      item.games === 1 ? "juego" : "juegos"
+                    }
                   </span>
                 </button>
               `,
@@ -160,8 +252,9 @@ function renderApp(): void {
 }
 
 function registerEvents(): void {
-  document.querySelectorAll<HTMLButtonElement>("[data-platform-index]").forEach(
-    (button) => {
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-platform-index]")
+    .forEach((button) => {
       button.addEventListener("click", () => {
         const index = Number(button.dataset.platformIndex);
 
@@ -170,8 +263,7 @@ function registerEvents(): void {
           renderApp();
         }
       });
-    },
-  );
+    });
 
   document
     .querySelector<HTMLButtonElement>("#info-button")
@@ -182,6 +274,19 @@ function registerEvents(): void {
     });
 }
 
+async function startApp(): Promise<void> {
+  renderLoading();
+
+  try {
+    const games = await loadCatalog();
+    updatePlatformCounts(games);
+    renderApp();
+  } catch (error) {
+    console.error(error);
+    renderError(error);
+  }
+}
+
 window.addEventListener("DOMContentLoaded", () => {
-  renderApp();
+  void startApp();
 });
