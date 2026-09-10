@@ -1,5 +1,6 @@
 import "./styles.css";
 import { loadCatalog, type GameRecord } from "./data/catalogo";
+import { Visor3D } from "./visor3d";
 
 type Platform = {
   name: string;
@@ -106,6 +107,8 @@ const platforms: Platform[] = [
 ];
 
 let selectedPlatformIndex = 0;
+let catalogGames: GameRecord[] = [];
+let visor3d: Visor3D | null = null;
 
 function getPlatform(): Platform {
   return platforms[selectedPlatformIndex];
@@ -116,6 +119,8 @@ function normalize(value: string): string {
 }
 
 function updatePlatformCounts(games: GameRecord[]): void {
+  catalogGames = games;
+
   for (const platform of platforms) {
     platform.games = games.filter((game) =>
       platform.csvNames.some(
@@ -158,6 +163,78 @@ function renderError(error: unknown): void {
         </section>
       </main>
     </div>
+  `;
+}
+
+function renderGameList(platform: Platform): string {
+  const games = catalogGames.filter((game) =>
+    platform.csvNames.some(
+      (csvName) => normalize(csvName) === normalize(game.plataforma),
+    ),
+  );
+
+  if (games.length === 0) {
+    return `
+      <section class="games-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Catálogo</p>
+            <h2>Sin juegos registrados</h2>
+          </div>
+        </div>
+
+        <div class="empty-state">
+          Todavía no hay juegos de esta plataforma en el catálogo.
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="games-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Catálogo</p>
+          <h2>Juegos de ${platform.name}</h2>
+        </div>
+
+        <span class="games-total">${games.length} juegos</span>
+      </div>
+
+      <div class="games-grid">
+        ${games.map(renderGameCard).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderGameCard(game: GameRecord): string {
+  const cover = game.portada?.trim();
+
+  return `
+    <article class="game-card">
+      <div class="game-cover">
+        ${
+          cover
+            ? `<img src="${cover}" alt="Portada de ${game.titulo}" />`
+            : `<span class="cover-placeholder">Sin portada</span>`
+        }
+      </div>
+
+      <div class="game-card-content">
+        <h3>${game.titulo}</h3>
+        <p>${game.anio || "Año desconocido"}</p>
+
+        <div class="game-status-row">
+          <span>${game.estado_dump || "Estado no indicado"}</span>
+          <span>${game.estado_compatibilidad || "Compatibilidad no indicada"}</span>
+        </div>
+
+        <button class="launch-button" disabled>
+          Lanzar próximamente
+        </button>
+      </div>
+    </article>
   `;
 }
 
@@ -213,9 +290,11 @@ function renderApp(): void {
             </span>
           </div>
 
-          <div class="platform-art" aria-label="${platform.name}">
-            ${platform.symbol}
-          </div>
+          <div 
+            id="visor-3d"
+            class="platform-art"
+            aria-label="Modelo 3D de ${platform.name}"
+          ></div>
         </section>
 
         <nav class="platform-selector" aria-label="Plataformas">
@@ -239,6 +318,8 @@ function renderApp(): void {
             )
             .join("")}
         </nav>
+
+        ${renderGameList(platform)}
       </main>
 
       <footer class="footer">
@@ -247,6 +328,18 @@ function renderApp(): void {
       </footer>
     </div>
   `;
+
+  visor3d?.destruir();
+
+  const contenedorVisor =
+    document.querySelector<HTMLElement>("#visor-3d");
+
+  console.log("Contenedor del visor:", contenedorVisor);
+
+  if (contenedorVisor) {
+    visor3d = new Visor3D(contenedorVisor);
+    console.log("Visor 3D creado");
+  }
 
   registerEvents();
 }

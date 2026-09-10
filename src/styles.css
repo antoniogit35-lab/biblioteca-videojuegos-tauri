@@ -333,3 +333,178 @@ input:focus-visible {
     padding-left: 22px;
   }
 }
+
+.games-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #eef4ff;
+  font-size: 1.65rem;
+}
+
+.games-total {
+  color: #91baff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  overflow: hidden;
+  border: 1px solid rgba(137, 174, 229, 0.16);
+  border-radius: 16px;
+  background: rgba(19, 29, 47, 0.82);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.game-card:hover {
+  border-color: rgba(120, 177, 255, 0.62);
+  transform: translateY(-3px);
+}
+
+.game-cover {
+  display: grid;
+  min-height: 270px;
+  place-items: center;
+  background:
+    linear-gradient(145deg, rgba(58, 98, 160, 0.34), rgba(4, 9, 18, 0.8)),
+    #101827;
+}
+
+.game-cover img {
+  display: block;
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+}
+
+.cover-placeholder {
+  color: #75849d;
+  font-size: 0.82rem;
+}
+
+.game-card-content {
+  padding: 16px;
+}
+
+.game-card-content h3 {
+  min-height: 2.7em;
+  margin: 0;
+  color: #f3f7ff;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.game-card-content p {
+  margin: 6px 0 14px;
+  color: #8493ac;
+  font-size: 0.85rem;
+}
+
+.game-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.game-status-row span {
+  padding: 4px 7px;
+  border: 1px solid rgba(137, 174, 229, 0.16);
+  border-radius: 6px;
+  color: #9eb2d0;
+  font-size: 0.68rem;
+}
+
+.launch-button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 9px 12px;
+  border: 1px solid rgba(137, 174, 229, 0.16);
+  border-radius: 9px;
+  color: #75849d;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: not-allowed;
+}
+
+.empty-state {
+  padding: 34px;
+  border: 1px dashed rgba(137, 174, 229, 0.25);
+  border-radius: 16px;
+  color: #8493ac;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .games-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+
+  .game-cover,
+  .game-cover img {
+    min-height: 230px;
+    height: 230px;
+  }
+}
+
+.visor-3d {
+  position: relative;
+  width: 100%;
+  min-height: 270px;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      circle at 50% 58%,
+      rgba(90, 159, 255, 0.28),
+      transparent 46%
+    ),
+    rgba(2, 7, 15, 0.42);
+  cursor: grab;
+}
+
+.visor-3d:active {
+  cursor: grabbing;
+}
+
+.visor-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 850px) {
+  .visor-3d {
+    min-height: 180px;
+  }
+}
+
+.platform-art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

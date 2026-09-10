@@ -42,5 +42,5 @@ export async function loadCatalog(): Promise<GameRecord[]> {
     console.warn("Avisos al leer el catálogo:", result.errors);
   }
 
-  return result.data;
+  return result.data as GameRecord[];
 }
