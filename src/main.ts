@@ -2,7 +2,7 @@ import './styles.css';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { invoke } from '@tauri-apps/api/core';
-import { loadCatalog, type GameRecord } from './data/catalogo';
+import { loadCatalog } from './data/catalogo';
 
 type Platform = {
   name: string;
@@ -218,7 +218,6 @@ let selectedPlatformIndex = 8;
 let selectedGameIndex = 0;
 let catalogGames: any[] = [];
 let gamepadConnectedName = '';
-let currentRenderedPlatformIndex = -1;
 
 // Control de foco de ventana y estado de emulación
 let isWindowFocused = true;
@@ -712,7 +711,6 @@ function renderApp(): void {
   const platform = getPlatform();
   const app = document.querySelector<HTMLDivElement>('#app')!;
   const viewClass = `view-${viewState}`;
-  currentRenderedPlatformIndex = selectedPlatformIndex;
 
   app.innerHTML = `
     <div class="app-shell ${viewClass}">
@@ -916,7 +914,6 @@ let lastGamepadActionTime = 0;
 const GAMEPAD_COOLDOWN = 200;
 
 function pollGamepads(): void {
-  // Pausar completamente lectura si el emulador está corriendo o no hay foco
   if (!isWindowFocused || isEmulatorRunning) {
     requestAnimationFrame(pollGamepads);
     return;
