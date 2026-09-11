@@ -1,6 +1,7 @@
 import './styles.css';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { invoke } from '@tauri-apps/api/core';
 import { loadCatalog, type GameRecord } from './data/catalogo';
 
 type Platform = {
@@ -213,11 +214,31 @@ type InputMode = 'keyboard' | 'playstation' | 'xbox';
 
 let viewState: ViewState = 'consoles';
 let inputMode: InputMode = 'keyboard';
-let selectedPlatformIndex = 8; // Wii por defecto
+let selectedPlatformIndex = 8;
 let selectedGameIndex = 0;
 let catalogGames: any[] = [];
 let gamepadConnectedName = '';
 let currentRenderedPlatformIndex = -1;
+
+// Control de foco de ventana y estado de emulación
+let isWindowFocused = true;
+let isEmulatorRunning = false;
+
+window.addEventListener('focus', () => {
+  isWindowFocused = true;
+  isEmulatorRunning = false;
+  updateHudOnly();
+});
+
+window.addEventListener('blur', () => {
+  isWindowFocused = false;
+});
+
+window.addEventListener('click', () => {
+  isWindowFocused = true;
+  isEmulatorRunning = false;
+  updateHudOnly();
+});
 
 const savedPlatform = localStorage.getItem('last_selected_platform');
 if (savedPlatform !== null) {
@@ -268,6 +289,28 @@ function setPlatform(index: number): void {
   selectedGameIndex = 0;
   localStorage.setItem('last_selected_platform', String(selectedPlatformIndex));
   renderApp();
+}
+
+async function exitApp(): Promise<void> {
+  try {
+    await invoke('close_application');
+  } catch {
+    window.close();
+  }
+}
+
+async function triggerLaunch(): Promise<void> {
+  const platform = getPlatform();
+  try {
+    isEmulatorRunning = true;
+    updateHudOnly();
+    const res = await invoke('launch_emulator', { platformKey: platform.shortName });
+    console.log(res);
+  } catch (error) {
+    console.error('Error al lanzar emulador:', error);
+    isEmulatorRunning = false;
+    updateHudOnly();
+  }
 }
 
 function initThreeViewer(container: HTMLElement) {
@@ -560,6 +603,12 @@ function renderGamesCarousel(): string {
 }
 
 function renderHudPrompts(): string {
+  if (isEmulatorRunning) {
+    return `
+      <div class="hud-item" style="color: #00d2ff;"><span class="hud-key" style="border-color: #00d2ff;">ESC</span> Reanudar Control de Biblioteca</div>
+    `;
+  }
+
   if (inputMode === 'playstation') {
     if (viewState === 'consoles') {
       return `
@@ -668,19 +717,15 @@ function renderApp(): void {
   app.innerHTML = `
     <div class="app-shell ${viewClass}">
       
-      <!-- 4 VÉRTICES ANCLADOS AL MARCO HUD -->
-      
-      <!-- Sup-Izq: Apagar -->
+      <!-- 4 VÉRTICES HUD -->
       <div class="hud-corner corner-top-left">
         <button class="hud-power-btn" id="exit-app-btn" title="Salir de la aplicación">⏻</button>
       </div>
 
-      <!-- Sup-Der: Información -->
       <div class="hud-corner corner-top-right">
         <button class="hud-info-btn" id="hud-info-btn">${viewState === 'info' ? 'Volver' : 'Información'}</button>
       </div>
 
-      <!-- Inf-Izq: Estado Storage -->
       <div class="hud-corner corner-bottom-left">
         <div class="hud-badge-storage">
           <span class="storage-dot"></span>
@@ -688,7 +733,6 @@ function renderApp(): void {
         </div>
       </div>
 
-      <!-- Inf-Der: Contador Vertical -->
       <div class="hud-corner corner-bottom-right">
         <div class="hud-counter-box">
           <span class="hud-counter-num">${platforms.reduce((acc, p) => acc + p.games, 0)}</span>
@@ -696,7 +740,7 @@ function renderApp(): void {
         </div>
       </div>
 
-      <!-- ZONA CENTRAL (PORTAL) -->
+      <!-- PORTAL CENTRAL -->
       <main class="main-content">
         <section class="hero">
           <p class="eyebrow">BIBLIOTECA PERSONAL</p>
@@ -728,7 +772,7 @@ function renderApp(): void {
         </div>
       </main>
 
-      <!-- Footer HUD Transparente en el suelo reflectante -->
+      <!-- Footer HUD Transparente en suelo reflectante -->
       <footer class="footer-hud">
         <div class="hud-prompts">
           ${renderHudPrompts()}
@@ -777,9 +821,7 @@ function registerGameEvents(): void {
 
 function registerEvents(): void {
   document.getElementById('exit-app-btn')?.addEventListener('click', () => {
-    if (window.confirm('¿Deseas salir de la aplicación?')) {
-      window.close();
-    }
+    void exitApp();
   });
 
   document.getElementById('hud-info-btn')?.addEventListener('click', () => {
@@ -809,6 +851,11 @@ function registerEvents(): void {
 
   // Teclado
   window.onkeydown = (e) => {
+    if (isEmulatorRunning) {
+      isEmulatorRunning = false;
+      updateHudOnly();
+    }
+
     if (inputMode !== 'keyboard') {
       inputMode = 'keyboard';
       updateHudOnly();
@@ -830,7 +877,7 @@ function registerEvents(): void {
         updateViewStateClasses();
         updateHudOnly();
       } else if (key === 'enter' || key === ' ') {
-        console.log('Lanzar emulador para:', getPlatform().name);
+        void triggerLaunch();
       }
     } else if (viewState === 'games') {
       const games = getGamesForCurrentPlatform();
@@ -853,8 +900,7 @@ function registerEvents(): void {
         updateViewStateClasses();
         updateHudOnly();
       } else if (key === 'enter' || key === ' ') {
-        const currentGame = games[selectedGameIndex];
-        console.log('Lanzar juego:', currentGame?.titulo);
+        void triggerLaunch();
       }
     } else if (viewState === 'info') {
       if (key === 'arrowdown' || key === 's' || key === 'escape') {
@@ -870,6 +916,12 @@ let lastGamepadActionTime = 0;
 const GAMEPAD_COOLDOWN = 200;
 
 function pollGamepads(): void {
+  // Pausar completamente lectura si el emulador está corriendo o no hay foco
+  if (!isWindowFocused || isEmulatorRunning) {
+    requestAnimationFrame(pollGamepads);
+    return;
+  }
+
   const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
   const gp = gamepads[0] || gamepads[1];
 
@@ -899,7 +951,7 @@ function pollGamepads(): void {
     }
 
     if (gp.buttons[8]?.pressed && gp.buttons[9]?.pressed) {
-      window.close();
+      void exitApp();
       return;
     }
 
@@ -937,7 +989,7 @@ function pollGamepads(): void {
           updateViewStateClasses();
           updateHudOnly();
         } else if (btnA) {
-          console.log('Lanzar emulador para:', getPlatform().name);
+          void triggerLaunch();
           lastGamepadActionTime = now;
         }
       } else if (viewState === 'games') {
@@ -961,8 +1013,7 @@ function pollGamepads(): void {
           updateViewStateClasses();
           updateHudOnly();
         } else if (btnA) {
-          const currentGame = games[selectedGameIndex];
-          console.log('Lanzar juego:', currentGame?.titulo);
+          void triggerLaunch();
           lastGamepadActionTime = now;
         }
       } else if (viewState === 'info') {
