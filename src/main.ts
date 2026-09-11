@@ -15,6 +15,7 @@ type Platform = {
   scaleMultiplier?: number;
   yOffset?: number;
   initialRotation?: { x?: number; y?: number; z?: number };
+  infoNotes: string[];
 };
 
 const platforms: Platform[] = [
@@ -28,7 +29,12 @@ const platforms: Platform[] = [
     model: '/consoles/ps1_1k.glb',
     image: '/consoles/images/ps1.png',
     scaleMultiplier: 1.1,
-    initialRotation: { x: 12, y: 0 }
+    initialRotation: { x: 12, y: 0 },
+    infoNotes: [
+      'Emulación configurada mediante DuckStation / Mednafen en modo portable.',
+      'Imágenes preservadas en formato .bin/.cue y .chd para optimizar almacenamiento sin pérdida.',
+      'Soporte nativo para mando digital original y DualShock analógico.'
+    ]
   },
   {
     name: 'PlayStation 2',
@@ -40,7 +46,12 @@ const platforms: Platform[] = [
     model: '/consoles/ps2_1k.glb',
     image: '/consoles/images/ps2.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 12, y: 0 }
+    initialRotation: { x: 12, y: 0 },
+    infoNotes: [
+      'Ejecutado a través de instancia portable de PCSX2 (Vulkan backend).',
+      'Compatibilidad de dumps en formato .iso y .chd verificados con Redump.',
+      'Configuración de tarjetas de memoria virtuales (.ps2) ubicadas dentro del HDD.'
+    ]
   },
   {
     name: 'PSP',
@@ -52,7 +63,12 @@ const platforms: Platform[] = [
     model: '/consoles/psp_1k.glb',
     image: '/consoles/images/psp.png',
     scaleMultiplier: 3.3,
-    initialRotation: { x: 5, y: 0 }
+    initialRotation: { x: 5, y: 0 },
+    infoNotes: [
+      'Gestión con PPSSPP portable sin instalación en el sistema anfitrión.',
+      'Imágenes .iso organizadas con estructura oficial de UMD.',
+      'Soporte completo para texturas HD y escalado de resolución interno.'
+    ]
   },
   {
     name: 'Game Boy',
@@ -64,7 +80,12 @@ const platforms: Platform[] = [
     model: '/consoles/gameboy_1k.glb',
     image: '/consoles/images/gameboy.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 5, y: -90 }
+    initialRotation: { x: 5, y: -90 },
+    infoNotes: [
+      'Integración unificada con SkyEmu para Game Boy clásico, Color y Advance.',
+      'Paletas de color retro y shaders LCD calibrados por defecto.',
+      'Soporte de reloj en tiempo real (RTC) para títulos de Pokémon y solares.'
+    ]
   },
   {
     name: 'Nintendo DS',
@@ -76,7 +97,11 @@ const platforms: Platform[] = [
     model: '/consoles/ds_1k.glb',
     image: '/consoles/images/ds.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 8, y: 0 }
+    initialRotation: { x: 8, y: 0 },
+    infoNotes: [
+      'Instancia de melonDS portable configurada con BIOS y firmware oficial.',
+      'Layout de doble pantalla adaptable y emulación de puntero táctil con stick derecho o ratón.'
+    ]
   },
   {
     name: 'Nintendo 3DS',
@@ -88,7 +113,11 @@ const platforms: Platform[] = [
     model: '/consoles/3ds_1k.glb',
     image: '/consoles/images/3ds.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 8, y: 180 }
+    initialRotation: { x: 8, y: 180 },
+    infoNotes: [
+      'Biblioteca descifrada (.3ds / .cia) lista para ejecución directa en Citra.',
+      'Configuración de shaders en disco para evitar microtirones durante el juego.'
+    ]
   },
   {
     name: 'Nintendo 64',
@@ -100,7 +129,12 @@ const platforms: Platform[] = [
     model: '/consoles/n64_1k.glb',
     image: '/consoles/images/n64.png',
     scaleMultiplier: 1.6,
-    initialRotation: { x: 12, y: 90 }
+    initialRotation: { x: 12, y: 90 },
+    infoNotes: [
+      'Ejecutado con Gopher64 para máxima precisión en microcódigo.',
+      'Mapeo de botones C adaptado al stick derecho en mandos modernos.',
+      'Dumps limpios en formato Big-Endian (.z64) verificados con No-Intro.'
+    ]
   },
   {
     name: 'GameCube',
@@ -112,7 +146,12 @@ const platforms: Platform[] = [
     model: '/consoles/gamecube_1k.glb',
     image: '/consoles/images/gamecube.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 10, y: 0 }
+    initialRotation: { x: 10, y: 0 },
+    infoNotes: [
+      'Configuración compartida con Dolphin en modo portable (archivo portable.txt en raíz).',
+      'Formato RVZ utilizado para compresión óptima y comprobación de hash.',
+      'Mapeo analógico de gatillos L y R con soporte de recorrido completo.'
+    ]
   },
   {
     name: 'Wii',
@@ -124,7 +163,13 @@ const platforms: Platform[] = [
     model: '/consoles/wii_1k.glb',
     image: '/consoles/images/wii.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 5, y: -90 }
+    initialRotation: { x: 5, y: -90 },
+    infoNotes: [
+      'Rutas configuradas de forma relativa para evitar conflictos con letras de unidad cambiantes en el HDD.',
+      'Perfil de control híbrido: soporte para Wiimote real por Bluetooth o emulación completa con DualSense/Xbox.',
+      'Archivos guardados en RVZ con particiones de actualización limpiadas.',
+      'Para más explicación sobre como crear y modificar perfiles leer el archivo LEEME.txt en la raiz del emulador.'
+    ]
   },
   {
     name: 'PlayStation 3',
@@ -136,7 +181,12 @@ const platforms: Platform[] = [
     model: '/consoles/ps3_1k.glb',
     image: '/consoles/images/ps3.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 12, y: 180 }
+    initialRotation: { x: 12, y: 180 },
+    infoNotes: [
+      'Gestión con RPCS3 portable con Firmware oficial instalado en el directorio /dev_flash.',
+      'Formato de juegos en carpetas ISO descifradas con archivos .sfo y eboot intactos.',
+      'Caché de shaders PPU/SPU precargada para arranques rápidos.'
+    ]
   },
   {
     name: 'PlayStation 4',
@@ -148,7 +198,13 @@ const platforms: Platform[] = [
     model: '/consoles/ps4_1k.glb',
     image: '/consoles/images/ps4.png',
     scaleMultiplier: 1.0,
-    initialRotation: { x: 12, y: 0 }
+    initialRotation: { x: 12, y: 0 },
+    infoNotes: [
+      'Uso de versiones específicas/legacy de shadPS4 optimizadas para la instalación de paquetes PKG.',
+      'Para más información de como instalar juegos en formato .pkg leer el archivo LEEME.txt en la raíz del emulador',
+      'Preservación de dumps pkg con parches de compatibilidad de shaders aplicados.',
+      'Entorno de ejecución experimental en constante evolución.'
+    ]
   }
 ];
 
@@ -157,13 +213,12 @@ type InputMode = 'keyboard' | 'playstation' | 'xbox';
 
 let viewState: ViewState = 'consoles';
 let inputMode: InputMode = 'keyboard';
-let selectedPlatformIndex = 8; // Default Wii si no hay guardado
+let selectedPlatformIndex = 8; // Wii por defecto
 let selectedGameIndex = 0;
 let catalogGames: any[] = [];
 let gamepadConnectedName = '';
 let currentRenderedPlatformIndex = -1;
 
-// Recuperar última consola visitada
 const savedPlatform = localStorage.getItem('last_selected_platform');
 if (savedPlatform !== null) {
   const parsed = Number(savedPlatform);
@@ -245,7 +300,7 @@ function initThreeViewer(container: HTMLElement) {
   dirLight1.position.set(4, 5, 4);
   scene.add(dirLight1);
 
-  const dirLight2 = new THREE.DirectionalLight(0x4488ff, 1.4);
+  const dirLight2 = new THREE.DirectionalLight(0x00d2ff, 1.4);
   dirLight2.position.set(-4, -1, -2);
   scene.add(dirLight2);
 
@@ -598,6 +653,10 @@ function updateViewStateClasses(): void {
     shell.classList.remove('view-consoles', 'view-games', 'view-info');
     shell.classList.add(`view-${viewState}`);
   }
+  const infoBtn = document.getElementById('hud-info-btn');
+  if (infoBtn) {
+    infoBtn.textContent = viewState === 'info' ? 'Volver' : 'Información';
+  }
 }
 
 function renderApp(): void {
@@ -608,24 +667,36 @@ function renderApp(): void {
 
   app.innerHTML = `
     <div class="app-shell ${viewClass}">
-      <header class="topbar">
-        <div class="brand">
-          <button class="brand-power-btn" id="exit-app-btn" title="Salir de la aplicación">⏻</button>
-          <div>
-            <p class="brand-title">Biblioteca de Videojuegos</p>
-            <p class="brand-subtitle">Preservación personal · HDD externo</p>
-          </div>
-        </div>
+      
+      <!-- 4 VÉRTICES ANCLADOS AL MARCO HUD -->
+      
+      <!-- Sup-Izq: Apagar -->
+      <div class="hud-corner corner-top-left">
+        <button class="hud-power-btn" id="exit-app-btn" title="Salir de la aplicación">⏻</button>
+      </div>
 
-        <div class="topbar-right">
-          <div class="library-status">
-            <span class="status-label">REGISTRADOS</span>
-            <span class="status-value">${platforms.reduce((acc, p) => acc + p.games, 0)}</span>
-          </div>
-          <button class="button-secondary" id="info-button">${viewState === 'info' ? 'Volver' : 'Información'}</button>
-        </div>
-      </header>
+      <!-- Sup-Der: Información -->
+      <div class="hud-corner corner-top-right">
+        <button class="hud-info-btn" id="hud-info-btn">${viewState === 'info' ? 'Volver' : 'Información'}</button>
+      </div>
 
+      <!-- Inf-Izq: Estado Storage -->
+      <div class="hud-corner corner-bottom-left">
+        <div class="hud-badge-storage">
+          <span class="storage-dot"></span>
+          <span>PORTABLE HDD</span>
+        </div>
+      </div>
+
+      <!-- Inf-Der: Contador Vertical -->
+      <div class="hud-corner corner-bottom-right">
+        <div class="hud-counter-box">
+          <span class="hud-counter-num">${platforms.reduce((acc, p) => acc + p.games, 0)}</span>
+          <span class="hud-counter-txt">JUEGOS</span>
+        </div>
+      </div>
+
+      <!-- ZONA CENTRAL (PORTAL) -->
       <main class="main-content">
         <section class="hero">
           <p class="eyebrow">BIBLIOTECA PERSONAL</p>
@@ -647,18 +718,17 @@ function renderApp(): void {
         <!-- Carrusel Desplegable de Juegos -->
         ${renderGamesCarousel()}
 
-        <!-- Panel de Información Lateral -->
+        <!-- Panel de Información Específico por Consola -->
         <div class="info-panel">
-          <h3>Información del Sistema</h3>
-          <div class="info-row"><strong>Plataforma actual:</strong> ${platform.name}</div>
-          <div class="info-row"><strong>Ruta de modelos:</strong> <code>${platform.model}</code></div>
-          <div class="info-row"><strong>Total juegos plataforma:</strong> ${platform.games}</div>
-          <div class="info-row"><strong>Modo de preservación:</strong> Almacenamiento HDD Portable</div>
-          <div class="info-row"><strong>Controles:</strong> Soporte completo para Teclado, DualSense y Xbox.</div>
+          <h3>Notas de Preservación</h3>
+          <div class="info-platform-sub">${platform.name} · Guía de Emulación</div>
+          <ul class="info-notes-list">
+            ${platform.infoNotes.map((note) => `<li>${note}</li>`).join('')}
+          </ul>
         </div>
       </main>
 
-      <!-- Footer HUD Centrado -->
+      <!-- Footer HUD Transparente en el suelo reflectante -->
       <footer class="footer-hud">
         <div class="hud-prompts">
           ${renderHudPrompts()}
@@ -712,7 +782,7 @@ function registerEvents(): void {
     }
   });
 
-  document.getElementById('info-button')?.addEventListener('click', () => {
+  document.getElementById('hud-info-btn')?.addEventListener('click', () => {
     viewState = viewState === 'info' ? 'consoles' : 'info';
     updateViewStateClasses();
     updateHudOnly();

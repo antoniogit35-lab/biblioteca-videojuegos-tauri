@@ -1,7 +1,6 @@
 :root {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: #f5f7fb;
-  background-color: #080b12;
   box-sizing: border-box;
 }
 
@@ -12,10 +11,10 @@
 html, body {
   margin: 0;
   padding: 0;
-  width: 100%;
-  min-height: 100vh;
-  background: radial-gradient(circle at 50% 0%, rgba(41, 67, 117, 0.28), transparent 42rem),
-              linear-gradient(135deg, #080b12 0%, #101725 52%, #090c13 100%);
+  width: 100vw;
+  height: 100vh;
+  background: #060913 url('/bg-hud.png') no-repeat center center fixed;
+  background-size: cover;
   color: #f5f7fb;
   overflow: hidden;
   user-select: none;
@@ -36,81 +35,138 @@ button {
 }
 
 /* =========================================================
-   TOPBAR
+   ELEMENTOS ANCLADOS A LAS 4 ESQUINAS DEL MARCO HUD
    ========================================================= */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 60px;
-  padding: 0 36px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(5, 8, 15, 0.76);
-  backdrop-filter: blur(18px);
+.hud-corner {
+  position: absolute;
   z-index: 50;
-}
-
-.brand {
   display: flex;
   align-items: center;
-  gap: 12px;
 }
 
-.brand-power-btn {
+/* 1. Esquina Superior Izquierda: Botón Apagar */
+.corner-top-left {
+  top: 32px;
+  left: 48px;
+}
+
+.hud-power-btn {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   place-items: center;
-  border: 1px solid rgba(121, 170, 255, 0.4);
-  border-radius: 9px;
+  border: 1px solid rgba(110, 168, 255, 0.45);
+  border-radius: 12px;
   color: #9dc4ff;
-  background: linear-gradient(145deg, #1a3157, #101b31);
-  font-size: 1.1rem;
-  transition: all 0.2s ease;
+  background: rgba(10, 18, 35, 0.7);
+  backdrop-filter: blur(12px);
+  font-size: 1.25rem;
+  box-shadow: 0 0 15px rgba(67, 133, 232, 0.3);
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.brand-power-btn:hover {
+.hud-power-btn:hover {
   background: rgba(255, 59, 48, 0.25);
-  border-color: rgba(255, 59, 48, 0.8);
-  color: #ff6b6b;
-  transform: scale(1.05);
+  border-color: rgba(255, 59, 48, 0.9);
+  color: #ff5b50;
+  box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+  transform: scale(1.08);
 }
 
-.brand-title {
-  margin: 0;
-  font-size: 0.95rem;
+/* 2. Esquina Superior Derecha: Botón Info */
+.corner-top-right {
+  top: 32px;
+  right: 48px;
+}
+
+.hud-info-btn {
+  padding: 8px 18px;
+  border: 1px solid rgba(110, 168, 255, 0.45);
+  border-radius: 10px;
+  color: #dce7fb;
+  background: rgba(10, 18, 35, 0.7);
+  backdrop-filter: blur(12px);
+  font-size: 0.82rem;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 15px rgba(67, 133, 232, 0.25);
+  transition: all 0.25s ease;
 }
 
-.brand-subtitle {
-  margin: 1px 0 0;
-  color: #8590a6;
-  font-size: 0.7rem;
+.hud-info-btn:hover {
+  background: rgba(67, 133, 232, 0.3);
+  border-color: rgba(143, 190, 255, 0.85);
+  box-shadow: 0 0 22px rgba(67, 133, 232, 0.55);
+  transform: translateY(-1px);
 }
 
-.topbar-right {
+/* 3. Esquina Inferior Izquierda: Badge de Almacenamiento (Elevada a la forma del marco) */
+.corner-bottom-left {
+  bottom: 110px;
+  left: 48px;
+}
+
+.hud-badge-storage {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-.button-secondary {
-  padding: 6px 14px;
-  border: 1px solid rgba(159, 185, 225, 0.22);
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(110, 168, 255, 0.3);
   border-radius: 8px;
-  color: #dce7fb;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 0.82rem;
-  transition: all 0.2s ease;
+  background: rgba(10, 18, 35, 0.65);
+  backdrop-filter: blur(10px);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8da4c4;
+  letter-spacing: 0.1em;
 }
 
-.button-secondary:hover {
-  background: rgba(107, 158, 239, 0.17);
-  border-color: rgba(143, 190, 255, 0.65);
+.storage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #00d2ff;
+  box-shadow: 0 0 8px #00d2ff;
+}
+
+/* 4. Esquina Inferior Derecha: Contador de Juegos (Elevada a la forma del marco) */
+.corner-bottom-right {
+  bottom: 106px;
+  right: 48px;
+}
+
+.hud-counter-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border: 1px solid rgba(110, 168, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(10, 18, 35, 0.65);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 16px rgba(0, 210, 255, 0.15);
+  text-align: center;
+}
+
+.hud-counter-num {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #00d2ff;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+}
+
+.hud-counter-txt {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #7b94b8;
+  margin-top: 2px;
 }
 
 /* =========================================================
-   MAIN LAYOUT & HERO CENTRADO
+   MAIN LAYOUT & PORTAL CENTRAL
    ========================================================= */
 .main-content {
   display: flex;
@@ -120,7 +176,7 @@ button {
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
-  padding: 10px 36px 0;
+  padding: 20px 36px 0;
   overflow: hidden;
 }
 
@@ -135,48 +191,27 @@ button {
 
 .eyebrow {
   margin: 0 0 2px;
-  color: #81adf2;
+  color: #00d2ff;
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
 }
 
 .hero-title {
   margin: 0;
-  font-size: 2rem;
+  font-size: 2.1rem;
   letter-spacing: -0.04em;
 }
 
 .hero-description {
-  margin: 2px 0 0;
-  color: #9aa8be;
+  margin: 3px 0 0;
+  color: #8da4c4;
   font-size: 0.82rem;
 }
 
-.library-status {
-  padding: 4px 12px;
-  border: 1px solid rgba(137, 174, 229, 0.18);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.status-label {
-  font-size: 0.65rem;
-  color: #8491a8;
-  letter-spacing: 0.12em;
-}
-
-.status-value {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #dce9ff;
-}
-
 /* =========================================================
-   CARRUSEL DE CONSOLAS Y VISOR 3D (BAJADO Y CENTRADO)
+   CARRUSEL DE CONSOLAS EN EL PORTAL (CENTRADO Y BAJADO)
    ========================================================= */
 .carousel-section {
   display: flex;
@@ -185,24 +220,23 @@ button {
   position: relative;
   width: 100%;
   transition: all 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-  margin-top: 42px; /* Bajado para mejor centrado vertical */
+  margin-top: 55px; /* Más abajo para centrado perfecto */
 }
 
-/* MODO JUEGOS -> Consola sube limpiamente */
 .view-games .hero {
-  opacity: 0.2;
+  opacity: 0.15;
   transform: translateY(-8px);
 }
 
 .view-games .carousel-section {
-  transform: translateY(-58px) scale(0.85);
+  transform: translateY(-70px) scale(0.85);
   margin-top: 10px;
 }
 
 .view-games .side-preview-wrapper,
 .view-games .side-console-name,
 .view-games .nav-arrow {
-  opacity: 0.12;
+  opacity: 0.1;
   pointer-events: none;
 }
 
@@ -210,7 +244,6 @@ button {
   display: none;
 }
 
-/* MODO INFO -> Consola a la izquierda */
 .view-info .carousel-section {
   transform: translateX(-280px) scale(0.9);
 }
@@ -266,12 +299,12 @@ button {
 
 .model-glow {
   position: absolute;
-  bottom: 22px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  width: 240px;
-  height: 38px;
-  background: radial-gradient(ellipse, rgba(74, 144, 226, 0.6) 0%, transparent 70%);
+  width: 250px;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(0, 210, 255, 0.7) 0%, transparent 70%);
   filter: blur(14px);
   z-index: 1;
   pointer-events: none;
@@ -309,7 +342,7 @@ button {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.7));
 }
 
 .side-console-fallback {
@@ -332,7 +365,6 @@ button {
   color: #7b90b2;
 }
 
-/* FLECHAS */
 .nav-arrow {
   position: absolute;
   top: 50%;
@@ -340,8 +372,8 @@ button {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: rgba(15, 25, 45, 0.85);
-  border: 1px solid rgba(137, 174, 229, 0.3);
+  background: rgba(10, 18, 35, 0.85);
+  border: 1px solid rgba(0, 210, 255, 0.35);
   color: #dce7fb;
   display: flex;
   align-items: center;
@@ -352,8 +384,9 @@ button {
 }
 
 .nav-arrow:hover {
-  background: rgba(45, 85, 155, 0.95);
-  border-color: rgba(143, 190, 255, 0.8);
+  background: rgba(0, 150, 255, 0.5);
+  border-color: rgba(0, 210, 255, 0.9);
+  box-shadow: 0 0 16px rgba(0, 210, 255, 0.4);
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -371,16 +404,17 @@ button {
 
 .platform-meta-label {
   font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #627b9f;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #00d2ff;
 }
 
 .platform-meta-title {
-  font-size: 2.2rem;
+  font-size: 2.3rem;
   font-weight: 800;
   margin: 2px 0;
   letter-spacing: -0.04em;
+  text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
 }
 
 .platform-meta-desc {
@@ -403,7 +437,7 @@ button {
    ========================================================= */
 .games-section {
   position: absolute;
-  bottom: 50px;
+  bottom: 56px;
   left: 0;
   width: 100%;
   display: flex;
@@ -451,7 +485,6 @@ button {
   cursor: pointer;
 }
 
-/* PORTADA CENTRAL */
 .game-slot-center {
   z-index: 10;
   transform: scale(1.05);
@@ -486,8 +519,8 @@ button {
   height: 225px;
   border-radius: 12px;
   overflow: hidden;
-  border: 2px solid rgba(110, 168, 255, 0.75);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85), 0 0 24px rgba(67, 133, 232, 0.4);
+  border: 2px solid rgba(0, 210, 255, 0.75);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 210, 255, 0.4);
   background: #0d1424;
 }
 
@@ -532,9 +565,9 @@ button {
 }
 
 .tag-compat {
-  background: rgba(110, 168, 255, 0.15);
-  border: 1px solid rgba(110, 168, 255, 0.4);
-  color: #9dc4ff;
+  background: rgba(0, 210, 255, 0.15);
+  border: 1px solid rgba(0, 210, 255, 0.4);
+  color: #00d2ff;
 }
 
 .tag-region {
@@ -543,7 +576,6 @@ button {
   color: #ccd6e6;
 }
 
-/* PORTADAS LATERALES */
 .game-slot-side-1 { opacity: 0.45; transform: scale(0.82); }
 .game-slot-side-1:hover { opacity: 0.8; transform: scale(0.88); }
 .game-slot-side-2 { opacity: 0.22; transform: scale(0.68); }
@@ -568,24 +600,24 @@ button {
 }
 
 /* =========================================================
-   PANEL DE INFORMACIÓN LATERAL
+   PANEL DE INFORMACIÓN ESPECÍFICO POR CONSOLA
    ========================================================= */
 .info-panel {
   position: absolute;
   top: 80px;
   right: 60px;
-  width: 480px;
-  background: rgba(14, 23, 40, 0.92);
-  border: 1px solid rgba(110, 168, 255, 0.3);
+  width: 500px;
+  background: rgba(8, 14, 28, 0.94);
+  border: 1px solid rgba(0, 210, 255, 0.4);
   border-radius: 18px;
-  padding: 28px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(67, 133, 232, 0.2);
+  padding: 26px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 210, 255, 0.25);
   backdrop-filter: blur(20px);
   transform: translateX(120%);
   opacity: 0;
   transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
   pointer-events: none;
-  z-index: 30;
+  z-index: 40;
 }
 
 .view-info .info-panel {
@@ -595,24 +627,49 @@ button {
 }
 
 .info-panel h3 {
-  margin: 0 0 16px;
+  margin: 0 0 6px;
   font-size: 1.3rem;
-  color: #f5f8fc;
+  color: #00d2ff;
+  letter-spacing: -0.02em;
 }
 
-.info-row {
-  margin-bottom: 12px;
-  font-size: 0.85rem;
-  color: #a2b2ca;
+.info-platform-sub {
+  font-size: 0.76rem;
+  color: #7b94b8;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.info-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-notes-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  color: #c4d3e8;
   line-height: 1.5;
 }
 
-.info-row strong {
-  color: #dce7fb;
+.info-notes-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #00d2ff;
+  font-weight: 800;
 }
 
 /* =========================================================
-   FOOTER HUD CENTRADO
+   FOOTER HUD TRANSPARENTE EN EL SUELO REFLECTANTE
    ========================================================= */
 .footer-hud {
   position: relative;
@@ -621,8 +678,7 @@ button {
   justify-content: center;
   height: 48px;
   padding: 0 36px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(5, 8, 15, 0.9);
+  background: transparent;
   z-index: 50;
 }
 
@@ -638,8 +694,9 @@ button {
   align-items: center;
   gap: 7px;
   font-size: 0.78rem;
-  color: #a8b8d0;
+  color: #b0c2dc;
   font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 .hud-key {
@@ -649,13 +706,13 @@ button {
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 18, 35, 0.8);
+  border: 1px solid rgba(0, 210, 255, 0.4);
   border-radius: 5px;
   font-size: 0.72rem;
   font-weight: 800;
   color: #ffffff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
 .hud-key.btn-ps-cross { color: #6bb2ff; border-color: #6bb2ff; }
@@ -670,17 +727,21 @@ button {
 
 .gamepad-toast {
   position: absolute;
-  right: 36px;
+  right: 48px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 0.74rem;
-  color: #7b94b8;
+  color: #8fa7ca;
+  background: rgba(10, 18, 35, 0.7);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 210, 255, 0.3);
 }
 
 .gamepad-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #2ed573;
   box-shadow: 0 0 8px #2ed573;
