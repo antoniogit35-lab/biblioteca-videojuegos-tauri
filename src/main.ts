@@ -14,7 +14,7 @@ type Platform = {
   image: string;
   scaleMultiplier?: number;
   yOffset?: number;
-  initialRotation?: { x?: number; y?: number; z?: number }; // en grados (0-360)
+  initialRotation?: { x?: number; y?: number; z?: number };
 };
 
 const platforms: Platform[] = [
@@ -152,10 +152,25 @@ const platforms: Platform[] = [
   }
 ];
 
-let selectedPlatformIndex = 8; // Wii
+type ViewState = 'consoles' | 'games' | 'info';
+type InputMode = 'keyboard' | 'playstation' | 'xbox';
+
+let viewState: ViewState = 'consoles';
+let inputMode: InputMode = 'keyboard';
+let selectedPlatformIndex = 8; // Default Wii si no hay guardado
 let selectedGameIndex = 0;
 let catalogGames: any[] = [];
-let activeMode: 'consoles' | 'games' = 'consoles';
+let gamepadConnectedName = '';
+let currentRenderedPlatformIndex = -1;
+
+// Recuperar última consola visitada
+const savedPlatform = localStorage.getItem('last_selected_platform');
+if (savedPlatform !== null) {
+  const parsed = Number(savedPlatform);
+  if (!Number.isNaN(parsed) && parsed >= 0 && parsed < platforms.length) {
+    selectedPlatformIndex = parsed;
+  }
+}
 
 // Variables Three.js
 let scene: THREE.Scene | null = null;
@@ -193,6 +208,13 @@ function updatePlatformCounts(games: any[]): void {
   }
 }
 
+function setPlatform(index: number): void {
+  selectedPlatformIndex = (index + platforms.length) % platforms.length;
+  selectedGameIndex = 0;
+  localStorage.setItem('last_selected_platform', String(selectedPlatformIndex));
+  renderApp();
+}
+
 function initThreeViewer(container: HTMLElement) {
   if (renderer) {
     cancelAnimationFrame(animationFrameId!);
@@ -203,7 +225,7 @@ function initThreeViewer(container: HTMLElement) {
   }
 
   const width = container.clientWidth || 440;
-  const height = container.clientHeight || 340;
+  const height = container.clientHeight || 320;
 
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
@@ -400,16 +422,9 @@ function renderGamesCarousel(): string {
 
   if (games.length === 0) {
     return `
-      <section class="games-section">
-        <div class="games-header">
-          <div class="games-header-info">
-            <span class="cat-label">CATÁLOGO</span>
-            <h2 class="cat-title">Juegos de ${platform.name}</h2>
-          </div>
-          <span class="cat-total">0 Juegos</span>
-        </div>
+      <section class="games-section" id="games-section-container">
         <div class="empty-games-box">
-          <p>Todavía no hay juegos registrados para esta plataforma.</p>
+          <p>No hay juegos registrados para ${platform.name}.</p>
         </div>
       </section>
     `;
@@ -473,14 +488,7 @@ function renderGamesCarousel(): string {
     .join('');
 
   return `
-    <section class="games-section">
-      <div class="games-header">
-        <div class="games-header-info">
-          <span class="cat-label">CATÁLOGO</span>
-          <h2 class="cat-title">Juegos de ${platform.name}</h2>
-        </div>
-        <span class="cat-total">${games.length} ${games.length === 1 ? 'Juego' : 'Juegos'}</span>
-      </div>
+    <section class="games-section" id="games-section-container">
       <div class="game-carousel-wrapper">
         <button class="nav-arrow nav-arrow-left" id="prev-game-btn" aria-label="Juego anterior">
           <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -496,36 +504,133 @@ function renderGamesCarousel(): string {
   `;
 }
 
+function renderHudPrompts(): string {
+  if (inputMode === 'playstation') {
+    if (viewState === 'consoles') {
+      return `
+        <div class="hud-item"><span class="hud-key">←→</span> / <span class="hud-key">L</span> Navegar</div>
+        <div class="hud-item"><span class="hud-key btn-ps-square">□</span> / <span class="hud-key">↓</span> Ver Juegos</div>
+        <div class="hud-item"><span class="hud-key btn-ps-triangle">△</span> / <span class="hud-key">↑</span> Información</div>
+        <div class="hud-item"><span class="hud-key btn-ps-cross">✕</span> Lanzar Emulador</div>
+        <div class="hud-item"><span class="hud-key">R</span> Rotar 3D</div>
+      `;
+    }
+    if (viewState === 'games') {
+      return `
+        <div class="hud-item"><span class="hud-key">←→</span> / <span class="hud-key">L</span> Navegar Juegos</div>
+        <div class="hud-item"><span class="hud-key">L1 / R1</span> Cambiar Consola</div>
+        <div class="hud-item"><span class="hud-key btn-ps-circle">○</span> / <span class="hud-key">↑</span> Volver a Consolas</div>
+        <div class="hud-item"><span class="hud-key btn-ps-cross">✕</span> Lanzar Juego</div>
+      `;
+    }
+    return `
+      <div class="hud-item"><span class="hud-key btn-ps-circle">○</span> / <span class="hud-key">↓</span> Volver</div>
+    `;
+  }
+
+  if (inputMode === 'xbox') {
+    if (viewState === 'consoles') {
+      return `
+        <div class="hud-item"><span class="hud-key">←→</span> / <span class="hud-key">L</span> Navegar</div>
+        <div class="hud-item"><span class="hud-key btn-xbox-x">X</span> / <span class="hud-key">↓</span> Ver Juegos</div>
+        <div class="hud-item"><span class="hud-key btn-xbox-y">Y</span> / <span class="hud-key">↑</span> Información</div>
+        <div class="hud-item"><span class="hud-key btn-xbox-a">A</span> Lanzar Emulador</div>
+        <div class="hud-item"><span class="hud-key">R</span> Rotar 3D</div>
+      `;
+    }
+    if (viewState === 'games') {
+      return `
+        <div class="hud-item"><span class="hud-key">←→</span> / <span class="hud-key">L</span> Navegar Juegos</div>
+        <div class="hud-item"><span class="hud-key">LB / RB</span> Cambiar Consola</div>
+        <div class="hud-item"><span class="hud-key btn-xbox-b">B</span> / <span class="hud-key">↑</span> Volver a Consolas</div>
+        <div class="hud-item"><span class="hud-key btn-xbox-a">A</span> Lanzar Juego</div>
+      `;
+    }
+    return `
+      <div class="hud-item"><span class="hud-key btn-xbox-b">B</span> / <span class="hud-key">↓</span> Volver</div>
+    `;
+  }
+
+  if (viewState === 'consoles') {
+    return `
+      <div class="hud-item"><span class="hud-key">A / D</span> ó <span class="hud-key">←→</span> Navegar</div>
+      <div class="hud-item"><span class="hud-key">S</span> ó <span class="hud-key">↓</span> Ver Juegos</div>
+      <div class="hud-item"><span class="hud-key">W</span> ó <span class="hud-key">↑</span> Información</div>
+      <div class="hud-item"><span class="hud-key">ENTER</span> Lanzar Emulador</div>
+    `;
+  }
+  if (viewState === 'games') {
+    return `
+      <div class="hud-item"><span class="hud-key">A / D</span> ó <span class="hud-key">←→</span> Navegar Juegos</div>
+      <div class="hud-item"><span class="hud-key">Q / E</span> Cambiar Consola</div>
+      <div class="hud-item"><span class="hud-key">W</span>, <span class="hud-key">↑</span> ó <span class="hud-key">ESC</span> Volver</div>
+      <div class="hud-item"><span class="hud-key">ENTER</span> Lanzar Juego</div>
+    `;
+  }
+  return `
+    <div class="hud-item"><span class="hud-key">S</span>, <span class="hud-key">↓</span> ó <span class="hud-key">ESC</span> Volver</div>
+  `;
+}
+
+function updateGamesOnly(): void {
+  const gamesContainer = document.getElementById('games-section-container');
+  if (gamesContainer) {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = renderGamesCarousel();
+    const newSection = tempDiv.firstElementChild;
+    if (newSection) {
+      gamesContainer.replaceWith(newSection);
+      registerGameEvents();
+    }
+  }
+}
+
+function updateHudOnly(): void {
+  const hudContainer = document.querySelector('.hud-prompts');
+  if (hudContainer) {
+    hudContainer.innerHTML = renderHudPrompts();
+  }
+}
+
+function updateViewStateClasses(): void {
+  const shell = document.querySelector('.app-shell');
+  if (shell) {
+    shell.classList.remove('view-consoles', 'view-games', 'view-info');
+    shell.classList.add(`view-${viewState}`);
+  }
+}
+
 function renderApp(): void {
   const platform = getPlatform();
   const app = document.querySelector<HTMLDivElement>('#app')!;
+  const viewClass = `view-${viewState}`;
+  currentRenderedPlatformIndex = selectedPlatformIndex;
 
   app.innerHTML = `
-    <div class="app-shell">
+    <div class="app-shell ${viewClass}">
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark">⏻</div>
+          <button class="brand-power-btn" id="exit-app-btn" title="Salir de la aplicación">⏻</button>
           <div>
             <p class="brand-title">Biblioteca de Videojuegos</p>
             <p class="brand-subtitle">Preservación personal · HDD externo</p>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button class="button-secondary" id="info-button">Información</button>
+
+        <div class="topbar-right">
+          <div class="library-status">
+            <span class="status-label">REGISTRADOS</span>
+            <span class="status-value">${platforms.reduce((acc, p) => acc + p.games, 0)}</span>
+          </div>
+          <button class="button-secondary" id="info-button">${viewState === 'info' ? 'Volver' : 'Información'}</button>
         </div>
       </header>
 
       <main class="main-content">
         <section class="hero">
-          <div class="hero-left">
-            <p class="eyebrow">BIBLIOTECA PERSONAL</p>
-            <h1 class="hero-title">Tu colección, organizada.</h1>
-            <p class="hero-description">Navega con las flechas o haz clic para cambiar de consola. Arrastra con el ratón para rotar el modelo.</p>
-          </div>
-          <div class="library-status">
-            <span class="status-label">JUEGOS REGISTRADOS</span>
-            <span class="status-value">${platforms.reduce((acc, p) => acc + p.games, 0)}</span>
-          </div>
+          <p class="eyebrow">BIBLIOTECA PERSONAL</p>
+          <h1 class="hero-title">Tu colección, organizada.</h1>
+          <p class="hero-description">Navega con las flechas o stick para explorar tus consolas y juegos.</p>
         </section>
 
         <!-- Carrusel Panorámico de Consolas -->
@@ -539,9 +644,30 @@ function renderApp(): void {
           </div>
         </section>
 
-        <!-- Carrusel de Juegos -->
+        <!-- Carrusel Desplegable de Juegos -->
         ${renderGamesCarousel()}
+
+        <!-- Panel de Información Lateral -->
+        <div class="info-panel">
+          <h3>Información del Sistema</h3>
+          <div class="info-row"><strong>Plataforma actual:</strong> ${platform.name}</div>
+          <div class="info-row"><strong>Ruta de modelos:</strong> <code>${platform.model}</code></div>
+          <div class="info-row"><strong>Total juegos plataforma:</strong> ${platform.games}</div>
+          <div class="info-row"><strong>Modo de preservación:</strong> Almacenamiento HDD Portable</div>
+          <div class="info-row"><strong>Controles:</strong> Soporte completo para Teclado, DualSense y Xbox.</div>
+        </div>
       </main>
+
+      <!-- Footer HUD Centrado -->
+      <footer class="footer-hud">
+        <div class="hud-prompts">
+          ${renderHudPrompts()}
+        </div>
+        <div class="gamepad-toast" style="${gamepadConnectedName ? 'display:flex;' : 'display:none;'}">
+          <span class="gamepad-dot"></span>
+          <span>${gamepadConnectedName}</span>
+        </div>
+      </footer>
     </div>
   `;
 
@@ -554,42 +680,17 @@ function renderApp(): void {
   registerEvents();
 }
 
-function registerEvents(): void {
-  // Consolas
-  document.getElementById('prev-platform-btn')?.addEventListener('click', () => {
-    selectedPlatformIndex = (selectedPlatformIndex - 1 + platforms.length) % platforms.length;
-    selectedGameIndex = 0;
-    renderApp();
-  });
-
-  document.getElementById('next-platform-btn')?.addEventListener('click', () => {
-    selectedPlatformIndex = (selectedPlatformIndex + 1) % platforms.length;
-    selectedGameIndex = 0;
-    renderApp();
-  });
-
-  document.querySelectorAll<HTMLButtonElement>('.carousel-side-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.platformIndex);
-      if (!Number.isNaN(idx)) {
-        selectedPlatformIndex = idx;
-        selectedGameIndex = 0;
-        renderApp();
-      }
-    });
-  });
-
-  // Juegos
+function registerGameEvents(): void {
   const games = getGamesForCurrentPlatform();
   if (games.length > 0) {
     document.getElementById('prev-game-btn')?.addEventListener('click', () => {
       selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
-      renderApp();
+      updateGamesOnly();
     });
 
     document.getElementById('next-game-btn')?.addEventListener('click', () => {
       selectedGameIndex = (selectedGameIndex + 1) % games.length;
-      renderApp();
+      updateGamesOnly();
     });
 
     document.querySelectorAll<HTMLButtonElement>('.game-slot-side').forEach((btn) => {
@@ -597,40 +698,219 @@ function registerEvents(): void {
         const idx = Number(btn.dataset.gameIndex);
         if (!Number.isNaN(idx)) {
           selectedGameIndex = idx;
-          renderApp();
+          updateGamesOnly();
         }
       });
     });
   }
+}
+
+function registerEvents(): void {
+  document.getElementById('exit-app-btn')?.addEventListener('click', () => {
+    if (window.confirm('¿Deseas salir de la aplicación?')) {
+      window.close();
+    }
+  });
+
+  document.getElementById('info-button')?.addEventListener('click', () => {
+    viewState = viewState === 'info' ? 'consoles' : 'info';
+    updateViewStateClasses();
+    updateHudOnly();
+  });
+
+  document.getElementById('prev-platform-btn')?.addEventListener('click', () => {
+    setPlatform(selectedPlatformIndex - 1);
+  });
+
+  document.getElementById('next-platform-btn')?.addEventListener('click', () => {
+    setPlatform(selectedPlatformIndex + 1);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.carousel-side-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.platformIndex);
+      if (!Number.isNaN(idx)) {
+        setPlatform(idx);
+      }
+    });
+  });
+
+  registerGameEvents();
 
   // Teclado
   window.onkeydown = (e) => {
-    if (e.key === 'ArrowLeft') {
-      if (activeMode === 'consoles') {
-        selectedPlatformIndex = (selectedPlatformIndex - 1 + platforms.length) % platforms.length;
-        selectedGameIndex = 0;
-      } else if (games.length > 0) {
-        selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
+    if (inputMode !== 'keyboard') {
+      inputMode = 'keyboard';
+      updateHudOnly();
+    }
+
+    const key = e.key.toLowerCase();
+
+    if (viewState === 'consoles') {
+      if (key === 'arrowleft' || key === 'a') {
+        setPlatform(selectedPlatformIndex - 1);
+      } else if (key === 'arrowright' || key === 'd') {
+        setPlatform(selectedPlatformIndex + 1);
+      } else if (key === 'arrowdown' || key === 's') {
+        viewState = 'games';
+        updateViewStateClasses();
+        updateHudOnly();
+      } else if (key === 'arrowup' || key === 'w') {
+        viewState = 'info';
+        updateViewStateClasses();
+        updateHudOnly();
+      } else if (key === 'enter' || key === ' ') {
+        console.log('Lanzar emulador para:', getPlatform().name);
       }
-      renderApp();
-    } else if (e.key === 'ArrowRight') {
-      if (activeMode === 'consoles') {
-        selectedPlatformIndex = (selectedPlatformIndex + 1) % platforms.length;
-        selectedGameIndex = 0;
-      } else if (games.length > 0) {
-        selectedGameIndex = (selectedGameIndex + 1) % games.length;
+    } else if (viewState === 'games') {
+      const games = getGamesForCurrentPlatform();
+      if (key === 'arrowleft' || key === 'a') {
+        if (games.length > 0) {
+          selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
+          updateGamesOnly();
+        }
+      } else if (key === 'arrowright' || key === 'd') {
+        if (games.length > 0) {
+          selectedGameIndex = (selectedGameIndex + 1) % games.length;
+          updateGamesOnly();
+        }
+      } else if (key === 'q') {
+        setPlatform(selectedPlatformIndex - 1);
+      } else if (key === 'e') {
+        setPlatform(selectedPlatformIndex + 1);
+      } else if (key === 'arrowup' || key === 'w' || key === 'escape') {
+        viewState = 'consoles';
+        updateViewStateClasses();
+        updateHudOnly();
+      } else if (key === 'enter' || key === ' ') {
+        const currentGame = games[selectedGameIndex];
+        console.log('Lanzar juego:', currentGame?.titulo);
       }
-      renderApp();
-    } else if (e.key === 'ArrowDown') {
-      activeMode = 'games';
-    } else if (e.key === 'ArrowUp') {
-      activeMode = 'consoles';
+    } else if (viewState === 'info') {
+      if (key === 'arrowdown' || key === 's' || key === 'escape') {
+        viewState = 'consoles';
+        updateViewStateClasses();
+        updateHudOnly();
+      }
     }
   };
+}
 
-  document.getElementById('info-button')?.addEventListener('click', () => {
-    window.alert('Preservación personal de videojuegos. Configurado para modo portable en HDD externo.');
-  });
+let lastGamepadActionTime = 0;
+const GAMEPAD_COOLDOWN = 200;
+
+function pollGamepads(): void {
+  const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+  const gp = gamepads[0] || gamepads[1];
+
+  if (gp && gp.connected) {
+    const id = gp.id.toLowerCase();
+    const isPS = id.includes('dualsense') || id.includes('dualshock') || id.includes('sony') || id.includes('wireless controller');
+    const detectedMode: InputMode = isPS ? 'playstation' : 'xbox';
+
+    const hasStickR = Math.abs(gp.axes[2] || 0) > 0.15 || Math.abs(gp.axes[3] || 0) > 0.15;
+    const hasStickL = Math.abs(gp.axes[0] || 0) > 0.5 || Math.abs(gp.axes[1] || 0) > 0.5;
+    const hasButtons = gp.buttons.some((b) => b.pressed);
+
+    if (hasStickR || hasStickL || hasButtons) {
+      if (inputMode !== detectedMode) {
+        inputMode = detectedMode;
+        gamepadConnectedName = isPS ? 'DualSense / PlayStation' : 'Mando Xbox / Genérico';
+        updateHudOnly();
+      }
+    }
+
+    const rightStickX = gp.axes[2] || 0;
+    const rightStickY = gp.axes[3] || 0;
+    if (modelPivot && (Math.abs(rightStickX) > 0.15 || Math.abs(rightStickY) > 0.15)) {
+      modelPivot.rotation.y += rightStickX * 0.04;
+      modelPivot.rotation.x += rightStickY * 0.04;
+      modelPivot.rotation.x = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, modelPivot.rotation.x));
+    }
+
+    if (gp.buttons[8]?.pressed && gp.buttons[9]?.pressed) {
+      window.close();
+      return;
+    }
+
+    const now = performance.now();
+    if (now - lastGamepadActionTime > GAMEPAD_COOLDOWN) {
+      const dpadLeft = gp.buttons[14]?.pressed || (gp.axes[0] < -0.5);
+      const dpadRight = gp.buttons[15]?.pressed || (gp.axes[0] > 0.5);
+      const dpadUp = gp.buttons[12]?.pressed || (gp.axes[1] < -0.5);
+      const dpadDown = gp.buttons[13]?.pressed || (gp.axes[1] > 0.5);
+
+      const btnA = gp.buttons[0]?.pressed;
+      const btnB = gp.buttons[1]?.pressed;
+      const btnX = gp.buttons[2]?.pressed;
+      const btnY = gp.buttons[3]?.pressed;
+      const btnL1 = gp.buttons[4]?.pressed;
+      const btnR1 = gp.buttons[5]?.pressed;
+
+      const games = getGamesForCurrentPlatform();
+
+      if (viewState === 'consoles') {
+        if (dpadLeft) {
+          setPlatform(selectedPlatformIndex - 1);
+          lastGamepadActionTime = now;
+        } else if (dpadRight) {
+          setPlatform(selectedPlatformIndex + 1);
+          lastGamepadActionTime = now;
+        } else if (dpadDown || btnX) {
+          viewState = 'games';
+          lastGamepadActionTime = now;
+          updateViewStateClasses();
+          updateHudOnly();
+        } else if (dpadUp || btnY) {
+          viewState = 'info';
+          lastGamepadActionTime = now;
+          updateViewStateClasses();
+          updateHudOnly();
+        } else if (btnA) {
+          console.log('Lanzar emulador para:', getPlatform().name);
+          lastGamepadActionTime = now;
+        }
+      } else if (viewState === 'games') {
+        if (dpadLeft && games.length > 0) {
+          selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
+          lastGamepadActionTime = now;
+          updateGamesOnly();
+        } else if (dpadRight && games.length > 0) {
+          selectedGameIndex = (selectedGameIndex + 1) % games.length;
+          lastGamepadActionTime = now;
+          updateGamesOnly();
+        } else if (btnL1) {
+          setPlatform(selectedPlatformIndex - 1);
+          lastGamepadActionTime = now;
+        } else if (btnR1) {
+          setPlatform(selectedPlatformIndex + 1);
+          lastGamepadActionTime = now;
+        } else if (dpadUp || btnB) {
+          viewState = 'consoles';
+          lastGamepadActionTime = now;
+          updateViewStateClasses();
+          updateHudOnly();
+        } else if (btnA) {
+          const currentGame = games[selectedGameIndex];
+          console.log('Lanzar juego:', currentGame?.titulo);
+          lastGamepadActionTime = now;
+        }
+      } else if (viewState === 'info') {
+        if (dpadDown || btnB) {
+          viewState = 'consoles';
+          lastGamepadActionTime = now;
+          updateViewStateClasses();
+          updateHudOnly();
+        }
+      }
+    }
+  } else if (gamepadConnectedName) {
+    gamepadConnectedName = '';
+    inputMode = 'keyboard';
+    updateHudOnly();
+  }
+
+  requestAnimationFrame(pollGamepads);
 }
 
 async function startApp(): Promise<void> {
@@ -638,6 +918,7 @@ async function startApp(): Promise<void> {
     const games = await loadCatalog();
     updatePlatformCounts(games);
     renderApp();
+    requestAnimationFrame(pollGamepads);
   } catch (error) {
     console.error('Error al iniciar la aplicación:', error);
   }
