@@ -1,6 +1,7 @@
-import "./styles.css";
-import { loadCatalog, type GameRecord } from "./data/catalogo";
-import { Visor3D, type ModelTransform } from "./visor3d";
+import './styles.css';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCatalog, type GameRecord } from './data/catalogo';
 
 type Platform = {
   name: string;
@@ -9,386 +10,487 @@ type Platform = {
   games: number;
   description: string;
   symbol: string;
-  modelPath: string;
-  imagePath: string;
-  transform?: ModelTransform;
+  model: string;
+  image: string;
+  scaleMultiplier?: number;
+  yOffset?: number;
+  initialRotation?: { x?: number; y?: number; z?: number }; // en grados (0-360)
 };
 
 const platforms: Platform[] = [
   {
-    name: "PlayStation",
-    shortName: "PS1",
-    csvNames: ["PlayStation", "PS1", "PSX"],
+    name: 'PlayStation',
+    shortName: 'PS1',
+    csvNames: ['PlayStation', 'PS1', 'PSX'],
     games: 0,
-    description: "Biblioteca de PlayStation organizada desde el almacenamiento externo.",
-    symbol: "PS",
-    modelPath: "/consoles/ps1_1k.glb",
-    imagePath: "/consoles/images/ps1.png",
-    transform: { rotationY: Math.PI },
+    description: 'Biblioteca de PlayStation organizada desde el almacenamiento externo.',
+    symbol: 'PS',
+    model: '/consoles/ps1_1k.glb',
+    image: '/consoles/images/ps1.png',
+    scaleMultiplier: 1.1,
+    initialRotation: { x: 12, y: 0 }
   },
   {
-    name: "PlayStation 2",
-    shortName: "PS2",
-    csvNames: ["PlayStation 2", "PS2"],
+    name: 'PlayStation 2',
+    shortName: 'PS2',
+    csvNames: ['PlayStation 2', 'PS2'],
     games: 0,
-    description: "Juegos de PlayStation 2 preparados para ejecutarse mediante PCSX2.",
-    symbol: "2",
-    modelPath: "/consoles/ps2_1k.glb",
-    imagePath: "/consoles/images/ps2.png",
-    transform: { rotationY: 0 },
+    description: 'Juegos de PlayStation 2 preparados para ejecutarse mediante PCSX2.',
+    symbol: '2',
+    model: '/consoles/ps2_1k.glb',
+    image: '/consoles/images/ps2.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 12, y: 0 }
   },
   {
-    name: "PSP",
-    shortName: "PSP",
-    csvNames: ["PSP"],
+    name: 'PSP',
+    shortName: 'PSP',
+    csvNames: ['PSP'],
     games: 0,
-    description: "Biblioteca portátil gestionada con PPSSPP.",
-    symbol: "P",
-    modelPath: "/consoles/psp_1k.glb",
-    imagePath: "/consoles/images/psp.png",
-    transform: {
-      rotationY: 0,
-      scaleMultiplier: 3.6,
-    },
+    description: 'Biblioteca portátil gestionada con PPSSPP.',
+    symbol: 'P',
+    model: '/consoles/psp_1k.glb',
+    image: '/consoles/images/psp.png',
+    scaleMultiplier: 3.3,
+    initialRotation: { x: 5, y: 0 }
   },
   {
-    name: "Game Boy",
-    shortName: "GB",
-    csvNames: ["GameBoy", "Game Boy Color", "Game Boy Advance", "GBC", "GBA"],
+    name: 'Game Boy',
+    shortName: 'GB',
+    csvNames: ['GameBoy', 'Game Boy Color', 'Game Boy Advance', 'GBC', 'GBA'],
     games: 0,
-    description: "Biblioteca de Game Boy, Game Boy Color y Game Boy Advance gestionada con SkyEmu.",
-    symbol: "GB",
-    modelPath: "/consoles/gameboy_1k.glb",
-    imagePath: "/consoles/images/gameboy.png",
-    transform: { rotationY: -Math.PI / 2 },
+    description: 'Biblioteca de Game Boy, Game Boy Color y Game Boy Advance gestionada con SkyEmu.',
+    symbol: 'GB',
+    model: '/consoles/gameboy_1k.glb',
+    image: '/consoles/images/gameboy.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 5, y: -90 }
   },
   {
-    name: "Nintendo DS",
-    shortName: "DS",
-    csvNames: ["Nintendo DS", "DS"],
+    name: 'Nintendo DS',
+    shortName: 'DS',
+    csvNames: ['Nintendo DS', 'DS'],
     games: 0,
-    description: "Juegos de Nintendo DS preparados para melonDS.",
-    symbol: "DS",
-    modelPath: "/consoles/ds_1k.glb",
-    imagePath: "/consoles/images/ds.png",
-    transform: {
-      rotationY: Math.PI,
-      scaleMultiplier: 1.05,
-    },
+    description: 'Juegos de Nintendo DS preparados para melonDS.',
+    symbol: 'DS',
+    model: '/consoles/ds_1k.glb',
+    image: '/consoles/images/ds.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 8, y: 0 }
   },
   {
-    name: "Nintendo 3DS",
-    shortName: "3DS",
-    csvNames: ["Nintendo 3DS", "3DS"],
+    name: 'Nintendo 3DS',
+    shortName: '3DS',
+    csvNames: ['Nintendo 3DS', '3DS'],
     games: 0,
-    description: "Biblioteca de Nintendo 3DS preparada para Citra.",
-    symbol: "3",
-    modelPath: "/consoles/3ds_1k.glb",
-    imagePath: "/consoles/images/3ds.png",
-    transform: {
-      rotationY: Math.PI,
-      scaleMultiplier: 1.25,
-    },
+    description: 'Biblioteca de Nintendo 3DS preparada para Citra.',
+    symbol: '3',
+    model: '/consoles/3ds_1k.glb',
+    image: '/consoles/images/3ds.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 8, y: 180 }
   },
   {
-    name: "Nintendo 64",
-    shortName: "N64",
-    csvNames: ["Nintendo 64", "N64"],
+    name: 'Nintendo 64',
+    shortName: 'N64',
+    csvNames: ['Nintendo 64', 'N64'],
     games: 0,
-    description: "Juegos de Nintendo 64 organizados para Gopher64.",
-    symbol: "64",
-    modelPath: "/consoles/n64_1k.glb",
-    imagePath: "/consoles/images/n64.png",
-    transform: {
-      rotationY: Math.PI / 2,
-      scaleMultiplier: 3.5,
-    },
+    description: 'Juegos de Nintendo 64 organizados para Gopher64.',
+    symbol: '64',
+    model: '/consoles/n64_1k.glb',
+    image: '/consoles/images/n64.png',
+    scaleMultiplier: 1.6,
+    initialRotation: { x: 12, y: 90 }
   },
   {
-    name: "GameCube",
-    shortName: "GC",
-    csvNames: ["GameCube", "Nintendo GameCube"],
+    name: 'GameCube',
+    shortName: 'GC',
+    csvNames: ['GameCube', 'Nintendo GameCube'],
     games: 0,
-    description: "Biblioteca de GameCube ejecutada mediante Dolphin.",
-    symbol: "GC",
-    modelPath: "/consoles/gamecube_1k.glb",
-    imagePath: "/consoles/images/gamecube.png",
+    description: 'Biblioteca de GameCube ejecutada mediante Dolphin.',
+    symbol: 'GC',
+    model: '/consoles/gamecube_1k.glb',
+    image: '/consoles/images/gamecube.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 10, y: 0 }
   },
   {
-    name: "Wii",
-    shortName: "Wii",
-    csvNames: ["Wii"],
+    name: 'Wii',
+    shortName: 'Wii',
+    csvNames: ['Wii'],
     games: 0,
-    description: "Juegos de Wii preparados para la instancia portable de Dolphin.",
-    symbol: "W",
-    modelPath: "/consoles/wii_1k.glb",
-    imagePath: "/consoles/images/wii.png",
-    transform: { rotationY: -Math.PI / 2 },
+    description: 'Juegos de Wii preparados para la instancia portable de Dolphin.',
+    symbol: 'W',
+    model: '/consoles/wii_1k.glb',
+    image: '/consoles/images/wii.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 5, y: -90 }
   },
   {
-    name: "PlayStation 3",
-    shortName: "PS3",
-    csvNames: ["PlayStation 3", "PS3"],
+    name: 'PlayStation 3',
+    shortName: 'PS3',
+    csvNames: ['PlayStation 3', 'PS3'],
     games: 0,
-    description: "Biblioteca de PlayStation 3 gestionada con RPCS3.",
-    symbol: "3",
-    modelPath: "/consoles/ps3_1k.glb",
-    imagePath: "/consoles/images/ps3.png",
-    transform: { rotationY: Math.PI },
+    description: 'Biblioteca de PlayStation 3 gestionada con RPCS3.',
+    symbol: '3',
+    model: '/consoles/ps3_1k.glb',
+    image: '/consoles/images/ps3.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 12, y: 180 }
   },
   {
-    name: "PlayStation 4",
-    shortName: "PS4",
-    csvNames: ["PlayStation 4", "PS4"],
+    name: 'PlayStation 4',
+    shortName: 'PS4',
+    csvNames: ['PlayStation 4', 'PS4'],
     games: 0,
-    description: "Juegos de PlayStation 4 preparados para shadPS4.",
-    symbol: "4",
-    modelPath: "/consoles/ps4_1k.glb",
-    imagePath: "/consoles/images/ps4.png",
-  },
+    description: 'Juegos de PlayStation 4 preparados para shadPS4.',
+    symbol: '4',
+    model: '/consoles/ps4_1k.glb',
+    image: '/consoles/images/ps4.png',
+    scaleMultiplier: 1.0,
+    initialRotation: { x: 12, y: 0 }
+  }
 ];
 
-let selectedPlatformIndex = 0;
-let catalogGames: GameRecord[] = [];
-let visor3d: Visor3D | null = null;
-let gamepadLoopId: number | null = null;
-let lastGamepadNavTime = 0;
+let selectedPlatformIndex = 8; // Wii
+let selectedGameIndex = 0;
+let catalogGames: any[] = [];
+let activeMode: 'consoles' | 'games' = 'consoles';
 
-function getPlatform(index: number = selectedPlatformIndex): Platform {
-  const total = platforms.length;
-  const wrappedIndex = ((index % total) + total) % total;
-  return platforms[wrappedIndex];
-}
+// Variables Three.js
+let scene: THREE.Scene | null = null;
+let camera: THREE.PerspectiveCamera | null = null;
+let renderer: THREE.WebGLRenderer | null = null;
+let currentLoadedMesh: THREE.Group | null = null;
+let animationFrameId: number | null = null;
+let modelPivot: THREE.Group | null = null;
+let isDragging = false;
+let previousMousePosition = { x: 0, y: 0 };
+const modelCache = new Map<string, THREE.Group>();
+const gltfLoader = new GLTFLoader();
 
-function getPlatformIndex(offset: number): number {
-  const total = platforms.length;
-  return ((selectedPlatformIndex + offset) % total + total) % total;
+function getPlatform(): Platform {
+  return platforms[selectedPlatformIndex];
 }
 
 function normalize(value: string): string {
-  return value.trim().toLocaleLowerCase();
+  return (value || '').trim().toLowerCase();
 }
 
-function updatePlatformCounts(games: GameRecord[]): void {
-  catalogGames = games;
+function getGamesForCurrentPlatform(): any[] {
+  const platform = getPlatform();
+  return catalogGames.filter((game) =>
+    platform.csvNames.some((csvName) => normalize(csvName) === normalize(game.plataforma))
+  );
+}
 
+function updatePlatformCounts(games: any[]): void {
+  catalogGames = games;
   for (const platform of platforms) {
     platform.games = games.filter((game) =>
-      platform.csvNames.some(
-        (csvName) => normalize(csvName) === normalize(game.plataforma),
-      ),
+      platform.csvNames.some((csvName) => normalize(csvName) === normalize(game.plataforma))
     ).length;
   }
 }
 
-function changePlatform(direction: 1 | -1): void {
-  selectedPlatformIndex = getPlatformIndex(direction);
-  updatePlatformView();
-}
-
-function selectPlatformIndex(index: number): void {
-  if (index !== selectedPlatformIndex && platforms[index]) {
-    selectedPlatformIndex = index;
-    updatePlatformView();
-  }
-}
-
-function renderSideCardContent(plat: Platform): string {
-  return `
-    <div class="carousel-card-inner">
-      <div class="carousel-thumb-container">
-        <img 
-          class="carousel-thumb-img" 
-          src="${plat.imagePath}" 
-          alt="${plat.name}" 
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-        />
-        <span class="carousel-symbol-fallback" style="display: none;">${plat.symbol}</span>
-      </div>
-      <span class="carousel-name">${plat.shortName}</span>
-      <div class="carousel-side-glow"></div>
-    </div>
-  `;
-}
-
-function updatePlatformView(): void {
-  const platform = getPlatform();
-
-  // 1. Cambiar modelo 3D central
-  visor3d?.cambiarModelo(platform.modelPath, platform.transform);
-
-  // 2. Actualizar tarjetas laterales
-  const offsets = [-2, -1, 1, 2];
-  offsets.forEach((offset) => {
-    const idx = getPlatformIndex(offset);
-    const plat = platforms[idx];
-    const btn = document.querySelector<HTMLButtonElement>(
-      `.carousel-slot-pos-${offset}`,
-    );
-    if (btn) {
-      btn.dataset.platformIndex = String(idx);
-      btn.setAttribute("aria-label", `Seleccionar ${plat.name}`);
-      btn.innerHTML = renderSideCardContent(plat);
+function initThreeViewer(container: HTMLElement) {
+  if (renderer) {
+    cancelAnimationFrame(animationFrameId!);
+    renderer.dispose();
+    if (renderer.domElement.parentElement) {
+      renderer.domElement.parentElement.removeChild(renderer.domElement);
     }
+  }
+
+  const width = container.clientWidth || 440;
+  const height = container.clientHeight || 340;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+  camera.position.set(0, 0.4, 3.2);
+  camera.lookAt(0, 0, 0);
+
+  renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  container.appendChild(renderer.domElement);
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 1.5);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.2);
+  dirLight1.position.set(4, 5, 4);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0x4488ff, 1.4);
+  dirLight2.position.set(-4, -1, -2);
+  scene.add(dirLight2);
+
+  modelPivot = new THREE.Group();
+  scene.add(modelPivot);
+
+  renderer.domElement.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    previousMousePosition = { x: e.clientX, y: e.clientY };
   });
 
-  // 3. Metadatos
-  const metaName = document.querySelector<HTMLElement>(".platform-name");
-  const metaDesc = document.querySelector<HTMLElement>(".platform-description");
-  const metaCount = document.querySelector<HTMLElement>(".platform-count");
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging || !modelPivot) return;
+    const deltaX = e.clientX - previousMousePosition.x;
+    const deltaY = e.clientY - previousMousePosition.y;
 
-  if (metaName) metaName.textContent = platform.name;
-  if (metaDesc) metaDesc.textContent = platform.description;
-  if (metaCount) {
-    metaCount.textContent = `${platform.games} ${
-      platform.games === 1 ? "juego registrado" : "juegos registrados"
-    }`;
+    modelPivot.rotation.y += deltaX * 0.01;
+    modelPivot.rotation.x += deltaY * 0.01;
+    modelPivot.rotation.x = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, modelPivot.rotation.x));
+
+    previousMousePosition = { x: e.clientX, y: e.clientY };
+  });
+
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+  });
+
+  const animate = (time: number) => {
+    animationFrameId = requestAnimationFrame(animate);
+    if (modelPivot && !isDragging) {
+      modelPivot.position.y = Math.sin(time * 0.0018) * 0.03;
+    }
+    renderer?.render(scene!, camera!);
+  };
+  animate(0);
+}
+
+function loadPlatformModel(platform: Platform) {
+  if (!modelPivot) return;
+
+  while (modelPivot.children.length > 0) {
+    modelPivot.remove(modelPivot.children[0]);
   }
+  currentLoadedMesh = null;
 
-  // 4. Lista de juegos
-  const gamesContainer = document.querySelector<HTMLElement>("#games-list-container");
-  if (gamesContainer) {
-    gamesContainer.innerHTML = renderGameList(platform);
-  }
-}
+  const rot = platform.initialRotation || {};
+  const degToRad = THREE.MathUtils.degToRad;
 
-function renderLoading(): void {
-  document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
-    <div class="app-shell">
-      <main class="main-content">
-        <section class="hero">
-          <div>
-            <p class="eyebrow">Biblioteca personal</p>
-            <h1 class="hero-title">Cargando catálogo…</h1>
-            <p class="hero-description">Estamos leyendo los datos de la biblioteca.</p>
-          </div>
-        </section>
-      </main>
-    </div>
-  `;
-}
-
-function renderError(error: unknown): void {
-  const message = error instanceof Error ? error.message : "Error desconocido";
-
-  document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
-    <div class="app-shell">
-      <main class="main-content">
-        <section class="hero">
-          <div>
-            <p class="eyebrow">Error de catálogo</p>
-            <h1 class="hero-title">No se pudo cargar la biblioteca.</h1>
-            <p class="hero-description">${message}</p>
-          </div>
-        </section>
-      </main>
-    </div>
-  `;
-}
-
-function renderGameList(platform: Platform): string {
-  const games = catalogGames.filter((game) =>
-    platform.csvNames.some(
-      (csvName) => normalize(csvName) === normalize(game.plataforma),
-    ),
+  modelPivot.rotation.set(
+    degToRad(rot.x ?? 10),
+    degToRad(rot.y ?? 0),
+    degToRad(rot.z ?? 0)
   );
+
+  const applyModel = (cloned: THREE.Group) => {
+    currentLoadedMesh = cloned;
+    if (platform.yOffset) {
+      currentLoadedMesh.position.y += platform.yOffset;
+    }
+    modelPivot!.add(currentLoadedMesh);
+  };
+
+  if (modelCache.has(platform.model)) {
+    const cached = modelCache.get(platform.model)!.clone(true);
+    if (platform.scaleMultiplier) {
+      cached.scale.multiplyScalar(platform.scaleMultiplier);
+    }
+    applyModel(cached);
+    return;
+  }
+
+  gltfLoader.load(
+    platform.model,
+    (gltf) => {
+      const root = gltf.scene;
+
+      const box = new THREE.Box3().setFromObject(root);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+
+      root.position.sub(center);
+
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const targetSize = 2.0;
+      const baseScale = maxDim > 0 ? targetSize / maxDim : 1;
+
+      const wrapper = new THREE.Group();
+      wrapper.scale.setScalar(baseScale);
+      wrapper.add(root);
+
+      modelCache.set(platform.model, wrapper);
+
+      const toRender = wrapper.clone(true);
+      if (platform.scaleMultiplier) {
+        toRender.scale.multiplyScalar(platform.scaleMultiplier);
+      }
+      applyModel(toRender);
+    },
+    undefined,
+    (error) => {
+      console.warn(`No se pudo cargar el modelo 3D de ${platform.name}:`, error);
+    }
+  );
+}
+
+function renderConsoleCarousel(): string {
+  const total = platforms.length;
+  const offsets = [-2, -1, 0, 1, 2];
+
+  const itemsHtml = offsets
+    .map((offset) => {
+      const index = (selectedPlatformIndex + offset + total * 100) % total;
+      const p = platforms[index];
+
+      if (offset === 0) {
+        return `
+          <div class="carousel-slot slot-center">
+            <div id="three-container" class="three-viewport"></div>
+            <div class="model-glow"></div>
+          </div>
+        `;
+      }
+
+      const distClass = Math.abs(offset) === 1 ? 'slot-side-1' : 'slot-side-2';
+      return `
+        <button class="carousel-slot ${distClass} carousel-side-btn" data-platform-index="${index}">
+          <div class="side-preview-wrapper">
+            <img src="${p.image}" alt="${p.name}" class="side-console-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="side-console-fallback" style="display:none;">${p.symbol}</div>
+          </div>
+          <span class="side-console-name">${p.shortName}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="console-carousel-wrapper">
+      <button class="nav-arrow nav-arrow-left" id="prev-platform-btn" aria-label="Consola anterior">
+        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div class="console-carousel-track">
+        ${itemsHtml}
+      </div>
+      <button class="nav-arrow nav-arrow-right" id="next-platform-btn" aria-label="Siguiente consola">
+        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  `;
+}
+
+function resolveCoverPath(portada?: string): string {
+  if (!portada || !portada.trim()) return '';
+  let clean = portada.trim();
+
+  if (clean.startsWith('http://') || clean.startsWith('https://')) {
+    return clean;
+  }
+
+  if (!clean.startsWith('/')) {
+    clean = `/frontpages/${clean}`;
+  }
+
+  if (!/\.(png|jpg|jpeg|webp)$/i.test(clean)) {
+    clean = `${clean}.png`;
+  }
+
+  return clean;
+}
+
+function renderGamesCarousel(): string {
+  const games = getGamesForCurrentPlatform();
+  const platform = getPlatform();
 
   if (games.length === 0) {
     return `
       <section class="games-section">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Catálogo</p>
-            <h2>Sin juegos registrados</h2>
+        <div class="games-header">
+          <div class="games-header-info">
+            <span class="cat-label">CATÁLOGO</span>
+            <h2 class="cat-title">Juegos de ${platform.name}</h2>
           </div>
+          <span class="cat-total">0 Juegos</span>
         </div>
-        <div class="empty-state">
-          Todavía no hay juegos de esta plataforma en el catálogo.
+        <div class="empty-games-box">
+          <p>Todavía no hay juegos registrados para esta plataforma.</p>
         </div>
       </section>
     `;
   }
 
-  return `
-    <section class="games-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Catálogo</p>
-          <h2>Juegos de ${platform.name}</h2>
-        </div>
-        <span class="games-total">${games.length} juegos</span>
-      </div>
-      <div class="games-grid">
-        ${games.map(renderGameCard).join("")}
-      </div>
-    </section>
-  `;
-}
+  const total = games.length;
+  const range = Math.min(3, Math.floor((total - 1) / 2));
+  const offsets: number[] = [];
+  for (let o = -range; o <= range; o++) offsets.push(o);
 
-function renderGameCard(game: GameRecord): string {
-  const cover = game.portada?.trim();
-
-  return `
-    <article class="game-card">
-      <div class="game-cover">
-        ${
-          cover
-            ? `<img src="${cover}" alt="Portada de ${game.titulo}" />`
-            : `<span class="cover-placeholder">Sin portada</span>`
-        }
-      </div>
-      <div class="game-card-content">
-        <h3>${game.titulo}</h3>
-        <p>${game.anio || "Año desconocido"}</p>
-        <div class="game-status-row">
-          <span>${game.estado_dump || "Estado no indicado"}</span>
-          <span>${game.estado_compatibilidad || "Compatibilidad no indicada"}</span>
-        </div>
-        <button class="launch-button" disabled>Lanzar próximamente</button>
-      </div>
-    </article>
-  `;
-}
-
-function renderCarousel(): string {
-  const offsets = [-2, -1, 0, 1, 2];
-
-  const itemsHtml = offsets
+  const cardsHtml = offsets
     .map((offset) => {
-      const idx = getPlatformIndex(offset);
-      const plat = platforms[idx];
-      const isCenter = offset === 0;
+      const idx = (selectedGameIndex + offset + total * 100) % total;
+      const game = games[idx];
+      const coverUrl = resolveCoverPath(game.portada);
+      const estadoDump = game.estadodump || game.estado_dump || 'Dump OK';
+      const estadoCompat = game.estadocompatibilidad || game.estado_compatibilidad || 'Jugable';
 
-      if (isCenter) {
+      if (offset === 0) {
         return `
-          <div class="carousel-slot carousel-slot-center" data-slot="0">
-            <div id="visor-3d" class="visor-3d" aria-label="Modelo 3D de ${plat.name}"></div>
-            <div class="carousel-glow-base"></div>
+          <div class="game-cover-slot game-slot-center" data-game-index="${idx}">
+            <div class="center-game-header">
+              <span class="center-game-title">${game.titulo || 'Sin título'}</span>
+              <span class="center-game-year">${game.anio || 'Año desconocido'}</span>
+            </div>
+            <div class="center-game-art">
+              ${
+                coverUrl
+                  ? `<img src="${coverUrl}" alt="${game.titulo}" class="game-cover-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+                  : ''
+              }
+              <div class="cover-fallback" style="${coverUrl ? 'display:none;' : 'display:flex;'}">
+                <span>${(game.titulo || '??').substring(0, 2).toUpperCase()}</span>
+              </div>
+            </div>
+            <div class="center-game-details">
+              <span class="game-tag tag-dump">${estadoDump}</span>
+              <span class="game-tag tag-compat">${estadoCompat}</span>
+              ${game.region ? `<span class="game-tag tag-region">${game.region}</span>` : ''}
+            </div>
           </div>
         `;
       }
 
+      const dist = Math.abs(offset);
       return `
-        <button 
-          type="button" 
-          class="carousel-slot carousel-slot-side carousel-slot-pos-${offset}" 
-          data-platform-index="${idx}"
-          aria-label="Seleccionar ${plat.name}"
-        >
-          ${renderSideCardContent(plat)}
+        <button class="game-cover-slot game-slot-side game-slot-side-${dist}" data-game-index="${idx}" title="${game.titulo}">
+          <div class="side-game-art">
+            ${
+              coverUrl
+                ? `<img src="${coverUrl}" alt="${game.titulo}" class="game-cover-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />`
+                : ''
+            }
+            <div class="cover-fallback" style="${coverUrl ? 'display:none;' : 'display:flex;'}">
+              <span>${(game.titulo || '??').substring(0, 2).toUpperCase()}</span>
+            </div>
+          </div>
         </button>
       `;
     })
-    .join("");
+    .join('');
 
   return `
-    <section class="carousel-container" aria-label="Carrusel de consolas">
-      <div class="carousel-nav-controls">
-        <button class="carousel-nav-btn" id="carousel-prev" aria-label="Plataforma anterior">‹</button>
-        <button class="carousel-nav-btn" id="carousel-next" aria-label="Siguiente plataforma">›</button>
+    <section class="games-section">
+      <div class="games-header">
+        <div class="games-header-info">
+          <span class="cat-label">CATÁLOGO</span>
+          <h2 class="cat-title">Juegos de ${platform.name}</h2>
+        </div>
+        <span class="cat-total">${games.length} ${games.length === 1 ? 'Juego' : 'Juegos'}</span>
       </div>
-      <div class="carousel-track">
-        ${itemsHtml}
+      <div class="game-carousel-wrapper">
+        <button class="nav-arrow nav-arrow-left" id="prev-game-btn" aria-label="Juego anterior">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="game-carousel-track">
+          ${cardsHtml}
+        </div>
+        <button class="nav-arrow nav-arrow-right" id="next-game-btn" aria-label="Siguiente juego">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
       </div>
     </section>
   `;
@@ -396,12 +498,13 @@ function renderCarousel(): string {
 
 function renderApp(): void {
   const platform = getPlatform();
+  const app = document.querySelector<HTMLDivElement>('#app')!;
 
-  document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
+  app.innerHTML = `
     <div class="app-shell">
       <header class="topbar">
         <div class="brand">
-          <div class="brand-mark">◎</div>
+          <div class="brand-mark">⏻</div>
           <div>
             <p class="brand-title">Biblioteca de Videojuegos</p>
             <p class="brand-subtitle">Preservación personal · HDD externo</p>
@@ -414,145 +517,132 @@ function renderApp(): void {
 
       <main class="main-content">
         <section class="hero">
-          <div>
-            <p class="eyebrow">Biblioteca personal</p>
+          <div class="hero-left">
+            <p class="eyebrow">BIBLIOTECA PERSONAL</p>
             <h1 class="hero-title">Tu colección, organizada.</h1>
-            <p class="hero-description">
-              Navega con las flechas o stick para cambiar de consola. Arrastra con el ratón para rotar el modelo.
-            </p>
+            <p class="hero-description">Navega con las flechas o haz clic para cambiar de consola. Arrastra con el ratón para rotar el modelo.</p>
           </div>
           <div class="library-status">
-            <span class="status-label">Juegos registrados</span>
-            <span class="status-value">
-              ${platforms.reduce((total, item) => total + item.games, 0)}
-            </span>
+            <span class="status-label">JUEGOS REGISTRADOS</span>
+            <span class="status-value">${platforms.reduce((acc, p) => acc + p.games, 0)}</span>
           </div>
         </section>
 
-        <section class="stage-section">
-          ${renderCarousel()}
-
-          <div class="platform-meta-box">
-            <p class="platform-label">Plataforma seleccionada</p>
-            <h2 class="platform-name">${platform.name}</h2>
-            <p class="platform-description">${platform.description}</p>
-            <span class="platform-count">
-              ${platform.games} ${
-                platform.games === 1 ? "juego registrado" : "juegos registrados"
-              }
-            </span>
+        <!-- Carrusel Panorámico de Consolas -->
+        <section class="carousel-section">
+          ${renderConsoleCarousel()}
+          <div class="platform-meta">
+            <span class="platform-meta-label">PLATAFORMA SELECCIONADA</span>
+            <h2 class="platform-meta-title">${platform.name}</h2>
+            <p class="platform-meta-desc">${platform.description}</p>
+            <span class="platform-meta-badge">${platform.games} ${platform.games === 1 ? 'juego registrado' : 'juegos registrados'}</span>
           </div>
         </section>
 
-        <div id="games-list-container">
-          ${renderGameList(platform)}
-        </div>
+        <!-- Carrusel de Juegos -->
+        ${renderGamesCarousel()}
       </main>
-
-      <footer class="footer">
-        <span>Proyecto de preservación de videojuegos</span>
-        <span>Versión de desarrollo</span>
-      </footer>
     </div>
   `;
 
-  visor3d?.destruir();
-
-  const contenedorVisor = document.querySelector<HTMLElement>("#visor-3d");
-  if (contenedorVisor) {
-    visor3d = new Visor3D(
-      contenedorVisor,
-      platform.modelPath,
-      platform.transform,
-    );
+  const container = document.getElementById('three-container');
+  if (container) {
+    initThreeViewer(container);
+    loadPlatformModel(platform);
   }
 
   registerEvents();
 }
 
 function registerEvents(): void {
-  document
-    .querySelectorAll<HTMLButtonElement>(".carousel-slot-side")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        const index = Number(button.dataset.platformIndex);
-        if (Number.isInteger(index) && platforms[index]) {
-          selectPlatformIndex(index);
+  // Consolas
+  document.getElementById('prev-platform-btn')?.addEventListener('click', () => {
+    selectedPlatformIndex = (selectedPlatformIndex - 1 + platforms.length) % platforms.length;
+    selectedGameIndex = 0;
+    renderApp();
+  });
+
+  document.getElementById('next-platform-btn')?.addEventListener('click', () => {
+    selectedPlatformIndex = (selectedPlatformIndex + 1) % platforms.length;
+    selectedGameIndex = 0;
+    renderApp();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.carousel-side-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.platformIndex);
+      if (!Number.isNaN(idx)) {
+        selectedPlatformIndex = idx;
+        selectedGameIndex = 0;
+        renderApp();
+      }
+    });
+  });
+
+  // Juegos
+  const games = getGamesForCurrentPlatform();
+  if (games.length > 0) {
+    document.getElementById('prev-game-btn')?.addEventListener('click', () => {
+      selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
+      renderApp();
+    });
+
+    document.getElementById('next-game-btn')?.addEventListener('click', () => {
+      selectedGameIndex = (selectedGameIndex + 1) % games.length;
+      renderApp();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.game-slot-side').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.gameIndex);
+        if (!Number.isNaN(idx)) {
+          selectedGameIndex = idx;
+          renderApp();
         }
       });
     });
-
-  document
-    .querySelector<HTMLButtonElement>("#carousel-prev")
-    ?.addEventListener("click", () => changePlatform(-1));
-
-  document
-    .querySelector<HTMLButtonElement>("#carousel-next")
-    ?.addEventListener("click", () => changePlatform(1));
-
-  document
-    .querySelector<HTMLButtonElement>("#info-button")
-    ?.addEventListener("click", () => {
-      window.alert(
-        "La pantalla informativa documentará la configuración de los emuladores, el modo portable y las rutas del HDD.",
-      );
-    });
-}
-
-window.addEventListener("keydown", (e: KeyboardEvent) => {
-  if (e.key === "ArrowLeft") {
-    changePlatform(-1);
-  } else if (e.key === "ArrowRight") {
-    changePlatform(1);
   }
-});
 
-function startGamepadLoop(): void {
-  if (gamepadLoopId !== null) return;
-
-  const pollGamepad = () => {
-    const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const gp = gamepads[0] || gamepads[1];
-
-    if (gp) {
-      const now = performance.now();
-      const COOLDOWN_MS = 250;
-
-      const dpadLeft = gp.buttons[14]?.pressed;
-      const dpadRight = gp.buttons[15]?.pressed;
-      const stickX = gp.axes[0] ?? 0;
-
-      if (now - lastGamepadNavTime > COOLDOWN_MS) {
-        if (dpadLeft || stickX < -0.55) {
-          changePlatform(-1);
-          lastGamepadNavTime = now;
-        } else if (dpadRight || stickX > 0.55) {
-          changePlatform(1);
-          lastGamepadNavTime = now;
-        }
+  // Teclado
+  window.onkeydown = (e) => {
+    if (e.key === 'ArrowLeft') {
+      if (activeMode === 'consoles') {
+        selectedPlatformIndex = (selectedPlatformIndex - 1 + platforms.length) % platforms.length;
+        selectedGameIndex = 0;
+      } else if (games.length > 0) {
+        selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
       }
+      renderApp();
+    } else if (e.key === 'ArrowRight') {
+      if (activeMode === 'consoles') {
+        selectedPlatformIndex = (selectedPlatformIndex + 1) % platforms.length;
+        selectedGameIndex = 0;
+      } else if (games.length > 0) {
+        selectedGameIndex = (selectedGameIndex + 1) % games.length;
+      }
+      renderApp();
+    } else if (e.key === 'ArrowDown') {
+      activeMode = 'games';
+    } else if (e.key === 'ArrowUp') {
+      activeMode = 'consoles';
     }
-
-    gamepadLoopId = requestAnimationFrame(pollGamepad);
   };
 
-  gamepadLoopId = requestAnimationFrame(pollGamepad);
+  document.getElementById('info-button')?.addEventListener('click', () => {
+    window.alert('Preservación personal de videojuegos. Configurado para modo portable en HDD externo.');
+  });
 }
 
 async function startApp(): Promise<void> {
-  renderLoading();
-
   try {
     const games = await loadCatalog();
     updatePlatformCounts(games);
     renderApp();
-    startGamepadLoop();
   } catch (error) {
-    console.error(error);
-    renderError(error);
+    console.error('Error al iniciar la aplicación:', error);
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener('DOMContentLoaded', () => {
   void startApp();
 });
